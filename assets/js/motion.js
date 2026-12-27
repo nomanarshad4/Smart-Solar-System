@@ -322,26 +322,26 @@
 
             const P = dark
                 ? {
-                    gridLine: 'rgba(148, 163, 184, 0.14)',
-                    housing: 'rgba(15, 23, 42, 0.88)',
-                    housingBorder: 'rgba(148, 163, 184, 0.34)',
-                    screen: 'rgba(5, 10, 18, 0.94)',
-                    screenBorder: 'rgba(16, 185, 129, 0.42)',
-                    scanline: 'rgba(255, 255, 255, 0.04)',
-                    solar: '#10B981',
-                    amber: '#F59E0B',
-                    grid: '#38BDF8'
+                    gridLine: 'rgba(245, 239, 230, 0.11)',
+                    housing: 'rgba(28, 25, 23, 0.9)',
+                    housingBorder: 'rgba(224, 142, 54, 0.34)',
+                    screen: 'rgba(16, 14, 12, 0.94)',
+                    screenBorder: 'rgba(224, 142, 54, 0.42)',
+                    scanline: 'rgba(245, 239, 230, 0.04)',
+                    solar: '#E08E36',
+                    amber: '#D95D39',
+                    grid: '#6B9E78'
                 }
                 : {
-                    gridLine: 'rgba(51, 65, 85, 0.12)',
-                    housing: 'rgba(203, 213, 225, 0.75)',
-                    housingBorder: 'rgba(51, 65, 85, 0.32)',
-                    screen: 'rgba(15, 23, 42, 0.82)',
-                    screenBorder: 'rgba(5, 150, 105, 0.45)',
-                    scanline: 'rgba(255, 255, 255, 0.05)',
-                    solar: '#10B981',
-                    amber: '#F59E0B',
-                    grid: '#38BDF8'
+                    gridLine: 'rgba(28, 25, 23, 0.11)',
+                    housing: 'rgba(224, 213, 191, 0.8)',
+                    housingBorder: 'rgba(68, 64, 60, 0.35)',
+                    screen: 'rgba(28, 25, 23, 0.86)',
+                    screenBorder: 'rgba(194, 109, 31, 0.45)',
+                    scanline: 'rgba(245, 239, 230, 0.05)',
+                    solar: '#E08E36',
+                    amber: '#D95D39',
+                    grid: '#6B9E78'
                 };
 
             ctx.clearRect(0, 0, W, H);
