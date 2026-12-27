@@ -143,6 +143,41 @@ body {
 }
 
 /* -----------------------------------------------------------------------------
+ * Low-Opacity Ambient VoltGrid Background (CRT Consoles + Solar Particles)
+ * ----------------------------------------------------------------------------- */
+.vg-ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.26;
+    transition: opacity 0.3s ease;
+}
+
+[data-theme="light"] .vg-ambient-bg {
+    opacity: 0.18;
+}
+
+#vgAmbientCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.hud-topbar,
+.app-shell,
+.vg-assistant-dock {
+    position: relative;
+    z-index: 2;
+}
+
+.hud-topbar {
+    position: sticky;
+    z-index: 60;
+}
+
+/* -----------------------------------------------------------------------------
  * Igloo-Inspired ASCII Boot Loader
  * ----------------------------------------------------------------------------- */
 .vg-boot-loader {

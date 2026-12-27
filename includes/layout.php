@@ -114,6 +114,11 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
 </head>
 <body data-page="<?php echo htmlspecialchars($activeNav, ENT_QUOTES, 'UTF-8'); ?>">
 
+    <!-- LOW-OPACITY AMBIENT VOLTGRID SCENE (CRT MONITORS + SOLAR MOTES) -->
+    <div class="vg-ambient-bg no-print" aria-hidden="true">
+        <canvas id="vgAmbientCanvas"></canvas>
+    </div>
+
     <!-- IGLOO-INSPIRED ASCII BOOT LOADER (fast fade on first session load) -->
     <div id="vgBootLoader" class="vg-boot-loader no-print" aria-hidden="true">
         <div class="vg-boot-inner">
