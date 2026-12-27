@@ -19,45 +19,45 @@
 
     const THEMES = {
         light: {
-            bg: '#EDE5D4',
-            card: 'rgba(252, 249, 242, 0.9)',
-            cardSubtle: '#E6DEC9',
-            border: 'rgba(28, 25, 23, 0.15)',
-            lineIdle: '#C4B9A5',
-            textPrimary: '#1C1917',
-            textSecondary: '#44403C',
-            textMuted: '#78716C',
-            solar: '#C26D1F',
-            solarSoft: 'rgba(194, 109, 31, 0.12)',
-            battery: '#B84324',
-            batterySoft: 'rgba(184, 67, 36, 0.12)',
-            grid: '#3B6E4C',
-            gridSoft: 'rgba(59, 110, 76, 0.12)',
-            danger: '#B91C1C',
-            dangerSoft: 'rgba(185, 28, 28, 0.12)'
+            bg: '#FDFDF8',
+            card: '#FFFFFF',
+            cardSubtle: '#EEF1EC',
+            border: 'rgba(5, 11, 9, 0.14)',
+            lineIdle: '#B8C4BE',
+            textPrimary: '#050B09',
+            textSecondary: '#3B4A44',
+            textMuted: '#5F6F68',
+            solar: '#0D7A3E',
+            solarSoft: 'rgba(96, 253, 96, 0.18)',
+            battery: '#B87918',
+            batterySoft: 'rgba(236, 177, 89, 0.2)',
+            grid: '#0D3B2E',
+            gridSoft: 'rgba(13, 59, 46, 0.1)',
+            danger: '#DC2626',
+            dangerSoft: 'rgba(220, 38, 38, 0.1)'
         },
         dark: {
-            bg: '#161412',
-            card: 'rgba(28, 25, 23, 0.86)',
-            cardSubtle: '#292524',
-            border: 'rgba(245, 239, 230, 0.14)',
-            lineIdle: '#44403C',
-            textPrimary: '#9EFF00',
-            textSecondary: '#E6DEC9',
-            textMuted: '#A8A08E',
-            solar: '#9EFF00',
-            solarSoft: 'rgba(224, 142, 54, 0.15)',
-            battery: '#D95D39',
-            batterySoft: 'rgba(217, 93, 57, 0.15)',
-            grid: '#6B9E78',
-            gridSoft: 'rgba(107, 158, 120, 0.15)',
-            danger: '#DC4C3E',
-            dangerSoft: 'rgba(220, 76, 62, 0.15)'
+            bg: '#050B09',
+            card: '#0A1612',
+            cardSubtle: '#0D3B2E',
+            border: 'rgba(253, 253, 248, 0.14)',
+            lineIdle: '#233B33',
+            textPrimary: '#FDFDF8',
+            textSecondary: '#A9B8B1',
+            textMuted: '#94A39C',
+            solar: '#60FD60',
+            solarSoft: 'rgba(96, 253, 96, 0.14)',
+            battery: '#ECB159',
+            batterySoft: 'rgba(236, 177, 89, 0.16)',
+            grid: '#A9B8B1',
+            gridSoft: 'rgba(13, 59, 46, 0.45)',
+            danger: '#EF4444',
+            dangerSoft: 'rgba(239, 68, 68, 0.14)'
         }
     };
 
-    const FONT_SANS = '"Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
-    const FONT_MONO = '"IBM Plex Mono", Consolas, monospace';
+    const FONT_SANS = '"Inter Tight", "Plus Jakarta Sans", system-ui, sans-serif';
+    const FONT_MONO = '"JetBrains Mono", ui-monospace, monospace';
 
     function roundedRectPath(ctx, x, y, w, h, r) {
         const radius = Math.min(r, w / 2, h / 2);
