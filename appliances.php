@@ -139,7 +139,7 @@ render_page_start(
     </div>
 
     <div id="crudApplianceList" class="appliance-stack">
-        <div class="card-body" style="color:var(--text-muted);">Loading appliances from MySQL...</div>
+        <div class="card-body" style="color:var(--text-muted);">Loading appliances...</div>
     </div>
 </section>
 
@@ -321,7 +321,7 @@ render_page_end();
             window.VoltGridApp.postJson('api/appliances.php', payload)
                 .done((res) => {
                     $('#applianceFormCard').addClass('hidden');
-                    window.VoltGridApp.showNotice('Saved', res.message || 'Appliance saved to MySQL.', 'success');
+                    window.VoltGridApp.showNotice('Saved', res.message || 'Appliance saved.', 'success');
                     this.loadFromDb(this.getSiteId());
                 })
                 .fail((xhr) => {

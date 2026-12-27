@@ -82,7 +82,7 @@ render_page_start(
                 </div>
 
                 <div class="form-field full-span" style="flex-direction:row;justify-content:flex-end;">
-                    <button type="submit" id="saveSettingsBtn" class="btn btn-primary">Save Settings to MySQL</button>
+                    <button type="submit" id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
                 </div>
             </form>
         </div>
@@ -199,7 +199,7 @@ render_page_end();
             $('#saveSettingsBtn').prop('disabled', true).text('Saving...');
             window.VoltGridApp.postJson('api/settings.php', payload)
                 .done((res) => {
-                    window.VoltGridApp.showNotice('Settings Saved', res.message || 'Configuration updated in MySQL.', 'success');
+                    window.VoltGridApp.showNotice('Settings Saved', res.message || 'Configuration updated.', 'success');
                     window.VoltGridApp.loadPresets();
                 })
                 .fail((xhr) => {
@@ -207,7 +207,7 @@ render_page_end();
                     window.VoltGridApp.showNotice('Save Failed', msg, 'error');
                 })
                 .always(() => {
-                    $('#saveSettingsBtn').prop('disabled', false).text('Save Settings to MySQL');
+                    $('#saveSettingsBtn').prop('disabled', false).text('Save Settings');
                 });
         }
     };

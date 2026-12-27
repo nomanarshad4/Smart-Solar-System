@@ -34,7 +34,7 @@ render_page_start(
         </div>
 
         <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
-            <span id="simEngineBadge" class="pill pill-solar num">C++ Engine · -- ms</span>
+            <span id="simEngineBadge" class="pill pill-solar num">Syncing engine...</span>
             <button type="button" class="btn btn-soft btn-sm js-scenario-btn" data-scenario="midday">Sunny Midday</button>
             <button type="button" class="btn btn-soft btn-sm js-scenario-btn" data-scenario="peak">Peak Hours</button>
             <button type="button" class="btn btn-soft btn-sm js-scenario-btn" data-scenario="outage">Grid Outage</button>
@@ -88,7 +88,7 @@ render_page_start(
                 <input type="range" id="cloudSlider" class="range-input" min="0" max="100" step="1" value="15">
                 <div class="slider-foot">
                     <span>0% Clear Sun</span>
-                    <span id="cloudSolarHint" class="num">Est. Solar: -- W</span>
+                    <span id="cloudSolarHint" class="num">Est. Solar: 4,250 W</span>
                     <span>100% Night / Clouds</span>
                 </div>
             </div>
@@ -102,7 +102,7 @@ render_page_start(
                 <input type="range" id="socSlider" class="range-input range-amber" min="0" max="100" step="1" value="78">
                 <div class="slider-foot">
                     <span id="socReserveHint">Protected reserve floor: 20%</span>
-                    <span id="socUsableHint" class="num">Usable backup: -- kWh</span>
+                    <span id="socUsableHint" class="num">Usable backup: 2.97 kWh</span>
                 </div>
             </div>
 

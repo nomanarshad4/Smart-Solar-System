@@ -42,7 +42,7 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
     ];
     ?>
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-accent="jade">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -56,10 +56,6 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
                 var saved = localStorage.getItem('voltgrid_theme');
                 if (saved === 'dark' || saved === 'light') {
                     document.documentElement.setAttribute('data-theme', saved);
-                }
-                var accent = localStorage.getItem('voltgrid_accent');
-                if (accent === 'jade' || accent === 'punk') {
-                    document.documentElement.setAttribute('data-accent', accent);
                 }
             } catch (e) {}
         })();
@@ -101,9 +97,22 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
             </nav>
 
             <div class="sl-header-right">
-                <button type="button" id="accentSwitchBtn" class="sl-accent-switch" title="Switch Jade / Punk accent" aria-label="Switch Jade or Punk accent color">
-                    <span class="sl-accent-dot sl-dot-jade"></span>
-                    <span class="sl-accent-dot sl-dot-punk"></span>
+                <button type="button" id="headerThemeToggleBtn" class="sl-theme-switch" title="Switch between Light and Dark mode" aria-label="Switch between Light and Dark mode">
+                    <svg class="sl-theme-icon sl-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <line x1="12" y1="2" x2="12" y2="4"></line>
+                        <line x1="12" y1="20" x2="12" y2="22"></line>
+                        <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+                        <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+                        <line x1="2" y1="12" x2="4" y2="12"></line>
+                        <line x1="20" y1="12" x2="22" y2="12"></line>
+                        <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
+                        <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+                    </svg>
+                    <svg class="sl-theme-icon sl-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <span id="headerThemeToggleText" class="sl-theme-text">Dark Mode</span>
                 </button>
                 <a href="report.php" class="sl-nav-link sl-report-pill">Report</a>
                 <a href="login.php" class="sl-cta-pill btn-interactive">
@@ -160,7 +169,7 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
                 <!-- Light / Dark Theme Toggle (IDs preserved for app.js) -->
                 <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch between Light and Dark theme">
                     <span class="theme-toggle-label">
-                        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <svg id="themeIconSun" class="sl-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="4"></circle>
                             <line x1="12" y1="2" x2="12" y2="4"></line>
                             <line x1="12" y1="20" x2="12" y2="22"></line>
@@ -170,6 +179,9 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
                             <line x1="20" y1="12" x2="22" y2="12"></line>
                             <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
                             <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+                        </svg>
+                        <svg id="themeIconMoon" class="sl-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                         </svg>
                         <span id="themeToggleText">Dark Mode</span>
                     </span>

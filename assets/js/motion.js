@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * VoltGrid — SpiralLabs Scroll Reveal, Accent Switcher & Clean Drawer Controls
+ * VoltGrid — SpiralLabs Scroll Reveal & Clean Drawer Controls
  * File: /assets/js/motion.js
  * =============================================================================
  * Clean, zero-glitch UI motion matching https://spirallabsrevamp.vercel.app/.
@@ -11,24 +11,6 @@
     'use strict';
 
     const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function initAccentToggle() {
-        const btn = document.getElementById('accentSwitchBtn');
-        if (!btn) return;
-
-        btn.addEventListener('click', () => {
-            const current = document.documentElement.getAttribute('data-accent') === 'punk' ? 'punk' : 'jade';
-            const next = current === 'jade' ? 'punk' : 'jade';
-            document.documentElement.setAttribute('data-accent', next);
-            try {
-                window.localStorage.setItem('voltgrid_accent', next);
-            } catch (e) { /* noop */ }
-
-            if (window.VoltGridCanvas && window.VoltGridCanvas.canvas) {
-                window.VoltGridCanvas.render();
-            }
-        });
-    }
 
     function initDrawerCloseControls() {
         const sidebar = document.getElementById('appSidebar');
@@ -80,7 +62,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        initAccentToggle();
         initDrawerCloseControls();
         initScrollReveals();
     });

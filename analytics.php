@@ -72,11 +72,11 @@ render_page_start(
             </div>
             <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                 <span class="pill pill-solar">Solar Panels</span>
-                <span class="pill pill-grid">Home Usage</span>
+                <span class="pill pill-usage">Home Usage</span>
                 <span class="pill pill-battery">Peak 6–10 PM</span>
             </div>
         </div>
-        <div class="card-body">
+        <div class="card-body" style="display:flex;align-items:center;">
             <canvas id="usageChartCanvas" width="760" height="290" aria-label="24-hour Solar Panels versus Home Usage chart"></canvas>
         </div>
     </section>
@@ -89,34 +89,36 @@ render_page_start(
                 <p class="card-subtitle">Estimated 30-day DISCO bill based on your appliances and local PKR rates.</p>
             </div>
         </div>
-        <div class="card-body">
-            <div class="bill-compare-row">
-                <div class="bill-compare-head">
-                    <span>Before VoltGrid (100% Grid Power)</span>
-                    <span class="num" id="billBeforePkr">PKR 0</span>
+        <div class="card-body" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+            <div>
+                <div class="bill-compare-row">
+                    <div class="bill-compare-head">
+                        <span>Before VoltGrid (100% Grid Power)</span>
+                        <span class="num" id="billBeforePkr">PKR 0</span>
+                    </div>
+                    <div class="bill-bar-track">
+                        <div id="billBeforeBar" class="bill-bar-fill bar-before" style="width:100%;"></div>
+                    </div>
                 </div>
-                <div class="bill-bar-track">
-                    <div id="billBeforeBar" class="bill-bar-fill bar-before" style="width:100%;"></div>
+
+                <div class="bill-compare-row">
+                    <div class="bill-compare-head">
+                        <span style="color:var(--solar);">After VoltGrid (Solar + Smart Rules)</span>
+                        <span class="num" style="color:var(--solar);" id="billAfterPkr">PKR 0</span>
+                    </div>
+                    <div class="bill-bar-track">
+                        <div id="billAfterBar" class="bill-bar-fill bar-after" style="width:35%;"></div>
+                    </div>
+                </div>
+
+                <div style="padding:0.9rem 1rem;border-radius:10px;background-color:var(--solar-soft);border:1px solid var(--solar-border);margin-top:1rem;">
+                    <div style="font-size:0.8rem;color:var(--text-secondary);">Projected Annual Savings</div>
+                    <div class="num" style="font-size:1.35rem;font-weight:700;color:var(--solar);margin-top:0.15rem;" id="billAnnualSave">PKR 0 / year</div>
+                    <div id="billTariffNote" style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.25rem;">Based on Peak / Off-Peak TOU tariff.</div>
                 </div>
             </div>
 
-            <div class="bill-compare-row">
-                <div class="bill-compare-head">
-                    <span style="color:var(--solar);">After VoltGrid (Solar + Smart Rules)</span>
-                    <span class="num" style="color:var(--solar);" id="billAfterPkr">PKR 0</span>
-                </div>
-                <div class="bill-bar-track">
-                    <div id="billAfterBar" class="bill-bar-fill bar-after" style="width:35%;"></div>
-                </div>
-            </div>
-
-            <div style="padding:0.9rem 1rem;border-radius:10px;background-color:var(--solar-soft);border:1px solid var(--solar-border);margin-top:1rem;">
-                <div style="font-size:0.8rem;color:var(--text-secondary);">Projected Annual Savings</div>
-                <div class="num" style="font-size:1.35rem;font-weight:700;color:var(--solar);margin-top:0.15rem;" id="billAnnualSave">PKR 0 / year</div>
-                <div id="billTariffNote" style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.25rem;">Based on Peak / Off-Peak TOU tariff.</div>
-            </div>
-
-            <div style="margin-top:1rem;display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
                 <a id="openAuditReportLink" href="report.php" class="btn btn-primary" style="flex:1;">Open Printable Audit Report</a>
                 <a href="settings.php" class="btn btn-soft">Edit Tariff Rates</a>
             </div>
@@ -129,7 +131,7 @@ render_page_start(
     <div class="card-header">
         <div>
             <h2 class="card-title">Outage &amp; Auto-Pause Event Log</h2>
-            <p class="card-subtitle">Search recorded outages, peak-hour pauses, and saved snapshots from MySQL.</p>
+            <p class="card-subtitle">Search recorded outages, peak-hour pauses, and saved system snapshots.</p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
             <button type="button" id="anRefreshBtn" class="btn btn-soft btn-sm">Refresh</button>
@@ -310,8 +312,8 @@ render_page_end();
 
             const dark = document.documentElement.getAttribute('data-theme') === 'dark';
             const C = dark
-                ? { bg: '#111827', grid: '#1F2937', text: '#94A3B8', solar: '#10B981', solarFill: 'rgba(16,185,129,0.18)', usage: '#38BDF8', usageFill: 'rgba(56,189,248,0.14)', peak: 'rgba(245,158,11,0.12)' }
-                : { bg: '#FFFFFF', grid: '#E2E8F0', text: '#64748B', solar: '#059669', solarFill: 'rgba(5,150,105,0.15)', usage: '#0284C7', usageFill: 'rgba(2,132,199,0.12)', peak: 'rgba(217,119,6,0.10)' };
+                ? { bg: '#0A1612', grid: 'rgba(253,253,248,0.10)', text: '#94A39C', solar: '#60FD60', solarFill: 'rgba(96,253,96,0.16)', usage: '#38BDF8', usageFill: 'rgba(56,189,248,0.14)', peak: 'rgba(236,177,89,0.14)' }
+                : { bg: '#FFFFFF', grid: 'rgba(5,11,9,0.10)', text: '#5F6F68', solar: '#0D7A3E', solarFill: 'rgba(13,122,62,0.14)', usage: '#0284C7', usageFill: 'rgba(2,132,199,0.12)', peak: 'rgba(184,121,24,0.12)' };
 
             const { solar, usage } = this.buildHourlySeries(preset);
             const maxY = Math.max(2, Math.ceil(Math.max(...solar, ...usage) * 1.15));
@@ -429,7 +431,7 @@ render_page_end();
                     });
                 })
                 .fail(() => {
-                    $('#analyticsLogBody').html('<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Event log unavailable while MySQL is offline.</td></tr>');
+                    $('#analyticsLogBody').html('<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Event log is currently unavailable.</td></tr>');
                 });
         }
     };

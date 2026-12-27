@@ -82,7 +82,7 @@ render_page_start(
     </div>
     <div class="card-body">
         <div id="rulesContainer" class="rule-list">
-            <div style="color:var(--text-muted);font-size:0.88rem;">Loading smart rules from MySQL...</div>
+            <div style="color:var(--text-muted);font-size:0.88rem;">Loading smart rules...</div>
         </div>
     </div>
 </section>

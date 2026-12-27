@@ -83,21 +83,21 @@
 
         state: {
             solarCapacityKw: 5.0,
-            cloudCoverPct: 20,
-            liveSolarWatts: 4000,
-            solarSuppliedWatts: 1800,
-            solarToBatteryWatts: 1200,
-            batterySocPct: 75,
+            cloudCoverPct: 15,
+            liveSolarWatts: 4250,
+            solarSuppliedWatts: 1870,
+            solarToBatteryWatts: 1130,
+            batterySocPct: 78,
             reserveFloorPct: 20,
-            batteryNetFlowWatts: 1200,
-            backupHoursLeft: 2.5,
+            batteryNetFlowWatts: 1130,
+            backupHoursLeft: 2.6,
             gridAvailable: true,
             isPeakHour: false,
             gridSuppliedWatts: 0,
-            gridExportWatts: 1000,
-            servedLoadWatts: 1800,
+            gridExportWatts: 1250,
+            servedLoadWatts: 1870,
             shedLoadWatts: 0,
-            activeCount: 5,
+            activeCount: 6,
             shedCount: 0,
             tiers: {
                 1: { servedW: 410, reqW: 410, shedCount: 0, activeCount: 4 },
@@ -197,6 +197,19 @@
             return ((watts || 0) / 1000).toFixed(2) + ' kW';
         },
 
+        fitFont(ctx, text, maxW, maxPx, minPx, weight, family) {
+            let size = maxPx;
+            while (size > minPx) {
+                ctx.font = weight + ' ' + size + 'px ' + family;
+                if (ctx.measureText(text).width <= maxW) {
+                    return size;
+                }
+                size -= 0.5;
+            }
+            ctx.font = weight + ' ' + minPx + 'px ' + family;
+            return minPx;
+        },
+
         render() {
             const ctx = this.ctx;
             if (!ctx) return;
@@ -206,16 +219,17 @@
             const s = this.state;
             const P = this.getPalette();
             const compact = W < 620;
+            const medium = W < 760;
 
             // Clean soft canvas surface
             ctx.fillStyle = P.bg;
             ctx.fillRect(0, 0, W, H);
 
             // Responsive geometry
-            const padX = compact ? 10 : 22;
-            const sideW = compact ? Math.floor(W * 0.31) : Math.min(210, Math.floor(W * 0.255));
-            const rightW = compact ? Math.floor(W * 0.33) : Math.min(235, Math.floor(W * 0.285));
-            const centerW = compact ? Math.floor(W * 0.22) : Math.min(165, Math.floor(W * 0.205));
+            const padX = compact ? 10 : (medium ? 14 : 22);
+            const sideW = compact ? Math.floor(W * 0.31) : (medium ? Math.min(205, Math.floor(W * 0.275)) : Math.min(214, Math.floor(W * 0.255)));
+            const rightW = compact ? Math.floor(W * 0.33) : (medium ? Math.min(225, Math.floor(W * 0.295)) : Math.min(238, Math.floor(W * 0.285)));
+            const centerW = compact ? Math.floor(W * 0.22) : (medium ? Math.min(156, Math.floor(W * 0.21)) : Math.min(168, Math.floor(W * 0.205)));
 
             const leftX = padX;
             const rightX = W - padX - rightW;
@@ -376,6 +390,11 @@
             this.drawCardBase(ctx, P, box, active ? P.solar : P.border, P.card);
 
             ctx.save();
+            roundedRectPath(ctx, box.x + 1, box.y + 1, box.w - 2, box.h - 2, 11);
+            ctx.clip();
+
+            const innerW = Math.max(60, box.w - 28);
+
             // Emerald dot + title
             ctx.beginPath();
             ctx.arc(box.x + 16, box.y + 22, 4.5, 0, Math.PI * 2);
@@ -386,15 +405,17 @@
             ctx.fillStyle = P.textSecondary;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillText('Solar Panels', box.x + 28, box.y + 22);
+            ctx.fillText('Solar Panels', box.x + 28, box.y + 22, innerW - 14);
 
-            ctx.font = '700 ' + (compact ? '17px ' : '20px ') + FONT_MONO;
+            const solarValTxt = this.fmtKw(s.liveSolarWatts);
+            this.fitFont(ctx, solarValTxt, innerW, compact ? 17 : 20, 13, '700', FONT_MONO);
             ctx.fillStyle = active ? P.solar : P.textMuted;
-            ctx.fillText(this.fmtKw(s.liveSolarWatts), box.x + 14, box.y + 56);
+            ctx.fillText(solarValTxt, box.x + 14, box.y + 56, innerW);
 
-            ctx.font = '500 11px ' + FONT_SANS;
+            const solarSubTxt = Math.round(s.liveSolarWatts).toLocaleString() + ' W · ' + Math.round(s.cloudCoverPct) + '% clouds';
+            this.fitFont(ctx, solarSubTxt, innerW, 11, 9.5, '500', FONT_SANS);
             ctx.fillStyle = P.textMuted;
-            ctx.fillText(Math.round(s.liveSolarWatts).toLocaleString() + ' W · ' + Math.round(s.cloudCoverPct) + '% clouds', box.x + 14, box.y + 82);
+            ctx.fillText(solarSubTxt, box.x + 14, box.y + 82, innerW);
 
             // Clean progress bar
             const pct = Math.min(1, Math.max(0, (s.liveSolarWatts || 0) / Math.max(1, (s.solarCapacityKw || 1) * 1000)));
@@ -415,6 +436,11 @@
             this.drawCardBase(ctx, P, box, online ? P.border : P.danger, online ? P.card : P.dangerSoft);
 
             ctx.save();
+            roundedRectPath(ctx, box.x + 1, box.y + 1, box.w - 2, box.h - 2, 11);
+            ctx.clip();
+
+            const innerW = Math.max(60, box.w - 28);
+
             ctx.beginPath();
             ctx.arc(box.x + 16, box.y + 22, 4.5, 0, Math.PI * 2);
             ctx.fillStyle = online ? P.grid : P.danger;
@@ -424,54 +450,55 @@
             ctx.fillStyle = online ? P.textSecondary : P.danger;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillText('Grid Power', box.x + 28, box.y + 22);
+            ctx.fillText('Grid Power', box.x + 28, box.y + 22, innerW - 14);
 
-            ctx.font = '700 ' + (compact ? '16px ' : '19px ') + FONT_MONO;
+            let primaryTxt = this.fmtKw(s.gridSuppliedWatts);
             if (!online) {
+                primaryTxt = 'Outage';
                 ctx.fillStyle = P.danger;
-                ctx.fillText('Outage', box.x + 14, box.y + 56);
             } else if (s.gridExportWatts > 1) {
+                primaryTxt = 'Export ' + this.fmtKw(s.gridExportWatts);
                 ctx.fillStyle = P.solar;
-                ctx.fillText('Export ' + this.fmtKw(s.gridExportWatts), box.x + 14, box.y + 56);
             } else {
                 ctx.fillStyle = s.gridSuppliedWatts > 1 ? P.grid : P.textPrimary;
-                ctx.fillText(this.fmtKw(s.gridSuppliedWatts), box.x + 14, box.y + 56);
             }
+            this.fitFont(ctx, primaryTxt, innerW, compact ? 16 : 18, 12, '700', FONT_MONO);
+            ctx.fillText(primaryTxt, box.x + 14, box.y + 56, innerW);
 
-            ctx.font = '500 11px ' + FONT_SANS;
+            const line1 = online ? (s.isPeakHour ? 'Peak tariff (6–10 PM)' : 'Off-peak tariff active') : 'Disconnected safely';
+            this.fitFont(ctx, line1, innerW, 11, 9.5, '500', FONT_SANS);
             ctx.fillStyle = online ? P.textMuted : P.danger;
-            ctx.fillText(
-                online ? (s.isPeakHour ? 'Peak tariff hours (6–10 PM)' : 'Off-peak tariff active') : 'Disconnected safely',
-                box.x + 14,
-                box.y + 84
-            );
+            ctx.fillText(line1, box.x + 14, box.y + 84, innerW);
 
+            const line2 = online ? (s.gridExportWatts > 1 ? 'Net-metering credit' : 'Connected & ready') : 'On solar & battery';
+            this.fitFont(ctx, line2, innerW, 11, 9.5, '500', FONT_SANS);
             ctx.fillStyle = P.textMuted;
-            ctx.fillText(
-                online ? (s.gridExportWatts > 1 ? 'Earning net-metering credit' : 'Connected & ready') : 'Running on solar & battery',
-                box.x + 14,
-                box.y + 104
-            );
+            ctx.fillText(line2, box.x + 14, box.y + 104, innerW);
             ctx.restore();
         },
 
         drawHubCard(ctx, P, box, s, compact) {
             this.drawCardBase(ctx, P, box, P.border, P.card);
             ctx.save();
+            roundedRectPath(ctx, box.x + 1, box.y + 1, box.w - 2, box.h - 2, 11);
+            ctx.clip();
+
+            const innerW = Math.max(60, box.w - 20);
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
 
             ctx.font = '600 11px ' + FONT_SANS;
             ctx.fillStyle = P.textMuted;
-            ctx.fillText('Smart Inverter', box.x + box.w / 2, box.y + 24);
+            ctx.fillText('Smart Inverter', box.x + box.w / 2, box.y + 24, innerW);
 
-            ctx.font = '700 ' + (compact ? '15px ' : '17px ') + FONT_MONO;
+            const loadTxt = this.fmtKw(s.servedLoadWatts);
+            this.fitFont(ctx, loadTxt, innerW, compact ? 15 : 17, 12, '700', FONT_MONO);
             ctx.fillStyle = P.textPrimary;
-            ctx.fillText(this.fmtKw(s.servedLoadWatts), box.x + box.w / 2, box.y + 50);
+            ctx.fillText(loadTxt, box.x + box.w / 2, box.y + 50, innerW);
 
             ctx.font = '600 10.5px ' + FONT_SANS;
             ctx.fillStyle = s.gridAvailable ? P.solar : P.battery;
-            ctx.fillText(s.gridAvailable ? 'Grid-Connected' : 'Backup Mode', box.x + box.w / 2, box.y + 74);
+            ctx.fillText(s.gridAvailable ? 'Grid-Connected' : 'Backup Mode', box.x + box.w / 2, box.y + 74, innerW);
             ctx.restore();
         },
 
@@ -484,6 +511,11 @@
             this.drawCardBase(ctx, P, box, low ? P.danger : P.border, P.card);
 
             ctx.save();
+            roundedRectPath(ctx, box.x + 1, box.y + 1, box.w - 2, box.h - 2, 11);
+            ctx.clip();
+
+            const innerW = Math.max(60, box.w - 28);
+
             ctx.beginPath();
             ctx.arc(box.x + 14, box.y + 22, 4.5, 0, Math.PI * 2);
             ctx.fillStyle = low ? P.danger : (flow > 1 ? P.solar : P.battery);
@@ -493,18 +525,19 @@
             ctx.fillStyle = P.textSecondary;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillText('Home Battery', box.x + 25, box.y + 22);
+            ctx.fillText('Home Battery', box.x + 25, box.y + 22, innerW - 12);
 
-            ctx.font = '700 ' + (compact ? '16px ' : '19px ') + FONT_MONO;
+            const socTxt = Math.round(soc) + '%';
+            this.fitFont(ctx, socTxt, innerW, compact ? 16 : 19, 13, '700', FONT_MONO);
             ctx.fillStyle = low ? P.danger : P.textPrimary;
-            ctx.fillText(Math.round(soc) + '%', box.x + 14, box.y + 52);
+            ctx.fillText(socTxt, box.x + 14, box.y + 52, innerW);
 
-            ctx.font = '500 11px ' + FONT_SANS;
             ctx.fillStyle = flow > 1 ? P.solar : (flow < -1 ? P.battery : P.textMuted);
             const flowTxt = flow > 1
                 ? 'Charging +' + Math.round(flow).toLocaleString() + ' W'
                 : (flow < -1 ? 'Powering -' + Math.round(Math.abs(flow)).toLocaleString() + ' W' : (low ? 'Protected at ' + Math.round(floor) + '%' : 'Standing by'));
-            ctx.fillText(flowTxt, box.x + 14, box.y + 78);
+            this.fitFont(ctx, flowTxt, innerW, 11, 9.5, '500', FONT_SANS);
+            ctx.fillText(flowTxt, box.x + 14, box.y + 78, innerW);
 
             // Battery gauge with reserve mark
             const bx = box.x + 14, by = box.y + box.h - 24, bw = box.w - 28;

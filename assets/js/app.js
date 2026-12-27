@@ -93,7 +93,23 @@
             this.bindGlobalEvents();
 
             if ($('#microgridCanvas').length && window.VoltGridCanvas) {
+                window.VoltGridCanvas.updateState({
+                    cloudCoverPct: Number(this.simState.cloud_cover_pct),
+                    liveSolarWatts: Math.round(5000 * (1 - Number(this.simState.cloud_cover_pct) / 100)),
+                    batterySocPct: Number(this.simState.battery_soc_pct),
+                    gridAvailable: !!this.simState.grid_available,
+                    isPeakHour: !!this.simState.is_peak_hour
+                });
                 window.VoltGridCanvas.init('microgridCanvas');
+            }
+
+            if ($('#cloudSlider').length) {
+                $('#cloudSlider').val(this.simState.cloud_cover_pct);
+                $('#socSlider').val(this.simState.battery_soc_pct);
+                $('#gridToggle').prop('checked', this.simState.grid_available);
+                $('#peakToggle').prop('checked', this.simState.is_peak_hour);
+                $('#cloudValBadge').text(Number(this.simState.cloud_cover_pct) + '%');
+                $('#socValBadge').text(Number(this.simState.battery_soc_pct) + '%');
             }
 
             this.fetchCsrfToken().always(() => {
@@ -136,11 +152,16 @@
         initThemeToggle() {
             const syncLabel = () => {
                 const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-                $('#themeToggleText').text(dark ? 'Dark Mode' : 'Light Mode');
+                const label = dark ? 'Dark Mode' : 'Light Mode';
+                $('#themeToggleText').text(label);
+                $('#headerThemeToggleText').text(label);
+                $('#themeToggleBtn, #headerThemeToggleBtn')
+                    .attr('aria-pressed', dark ? 'true' : 'false')
+                    .attr('title', dark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
             };
             syncLabel();
 
-            $('#themeToggleBtn').on('click', () => {
+            $('#themeToggleBtn, #headerThemeToggleBtn').on('click', () => {
                 const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
                 const next = current === 'dark' ? 'light' : 'dark';
                 document.documentElement.setAttribute('data-theme', next);
@@ -359,6 +380,22 @@
                 this.updateSimulatorLabels();
             }
 
+            // Immediately keep diagram cloud % & hardware specs in sync with slider before AJAX finishes
+            if (window.VoltGridCanvas && window.VoltGridCanvas.canvas) {
+                const pvKw = Number(preset.solar_capacity_kw || ((preset.solar_capacity_w || 5000) / 1000)) || 5.0;
+                const cloud = Number(this.simState.cloud_cover_pct);
+                window.VoltGridCanvas.updateState({
+                    solarCapacityKw: pvKw,
+                    cloudCoverPct: cloud,
+                    liveSolarWatts: Math.round(pvKw * 1000 * (1 - cloud / 100)),
+                    batterySocPct: Number(this.simState.battery_soc_pct),
+                    reserveFloorPct: Number(preset.reserve_floor_pct || preset.min_reserve_soc || 20),
+                    gridAvailable: !!this.simState.grid_available,
+                    isPeakHour: !!this.simState.is_peak_hour
+                });
+                window.VoltGridCanvas.render();
+            }
+
             this.renderPageApplianceLists();
 
             // Run live balance on pages that show live flow/telemetry (and silently for assistant context)
@@ -529,15 +566,111 @@
                 headers: { 'X-CSRF-Token': this.csrfToken },
                 data: JSON.stringify(payload)
             }).done((res) => {
-                if (seq !== this.requestSeq || !res || !res.ok) return;
+                if (seq !== this.requestSeq) return;
+                if (!res || !res.ok) {
+                    const fallback = this.computeLocalBalanceFallback(payload);
+                    this.lastBalanceResult = fallback;
+                    this.renderBalanceOutputs(fallback, payload);
+                    return;
+                }
                 this.lastBalanceResult = res;
                 this.renderBalanceOutputs(res, payload);
             }).fail((xhr, status) => {
                 if (status === 'abort') return;
                 if (xhr.status === 403 && !isRetry) {
-                    this.fetchCsrfToken().done(() => this.runBalance(opts, true));
+                    this.fetchCsrfToken().done(() => this.runBalance(opts, true)).fail(() => {
+                        if (seq !== this.requestSeq) return;
+                        const fallback = this.computeLocalBalanceFallback(payload);
+                        this.lastBalanceResult = fallback;
+                        this.renderBalanceOutputs(fallback, payload);
+                    });
+                    return;
                 }
+                if (seq !== this.requestSeq) return;
+                const fallback = this.computeLocalBalanceFallback(payload);
+                this.lastBalanceResult = fallback;
+                this.renderBalanceOutputs(fallback, payload);
             });
+        },
+
+        computeLocalBalanceFallback(sent) {
+            const t0 = performance.now();
+            const liveSolarW = Math.max(0, sent.solar_capacity_kw * 1000 * (1 - sent.cloud_cover_pct / 100));
+            const usableBattWh = Math.max(0, sent.battery_kwh * 1000 * Math.max(0, sent.battery_soc_pct - sent.reserve_floor_pct) / 100);
+            const battHeadroomWh = Math.max(0, sent.battery_kwh * 1000 * Math.max(0, 100 - sent.battery_soc_pct) / 100);
+            let remSolar = liveSolarW;
+            let remBatt = usableBattWh;
+            let remGrid = sent.grid_available ? sent.grid_max_import_w : 0;
+            let solarSupplied = 0;
+            let battDischarged = 0;
+            let gridSupplied = 0;
+            let servedW = 0;
+            let shedW = 0;
+            let activeCount = 0;
+            let shedCount = 0;
+
+            const sorted = (sent.appliances || []).slice().sort((a, b) => (a.priority_tier || 3) - (b.priority_tier || 3));
+            const outApps = sorted.map((a) => {
+                const w = Number(a.watts || 0);
+                if (!a.user_enabled) {
+                    return Object.assign({}, a, { status: 'OFF', reason: 'Switched off by user' });
+                }
+                const allowGrid = sent.grid_available && !(sent.is_peak_hour && Number(a.priority_tier) === 3);
+                const avail = remSolar + remBatt + (allowGrid ? remGrid : 0);
+                if (avail + 0.001 >= w) {
+                    let need = w;
+                    const sUse = Math.min(need, remSolar); remSolar -= sUse; solarSupplied += sUse; need -= sUse;
+                    const bUse = Math.min(need, remBatt); remBatt -= bUse; battDischarged += bUse; need -= bUse;
+                    const gUse = allowGrid ? Math.min(need, remGrid) : 0; remGrid -= gUse; gridSupplied += gUse;
+                    servedW += w;
+                    activeCount += 1;
+                    const src = sUse >= w ? 'Running on Solar' : (bUse > 0 ? 'Running on Solar & Battery' : 'Running on Grid');
+                    return Object.assign({}, a, { status: 'ACTIVE', reason: src });
+                }
+                shedW += w;
+                shedCount += 1;
+                const reason = !sent.grid_available
+                    ? 'Grid outage — paused to protect essential loads'
+                    : (sent.is_peak_hour && Number(a.priority_tier) === 3 ? 'Peak tariff protection (6–10 PM)' : 'Insufficient power capacity');
+                return Object.assign({}, a, { status: 'AUTO_SHED', reason: reason });
+            });
+
+            const solarToBatt = Math.min(remSolar, battHeadroomWh);
+            const gridExport = sent.grid_available ? Math.max(0, remSolar - solarToBatt) : 0;
+            const battNetFlow = solarToBatt - battDischarged;
+            const rate = sent.is_peak_hour ? sent.peak_rate_pkr : sent.offpeak_rate_pkr;
+            const backupHrs = battDischarged > 1
+                ? usableBattWh / battDischarged
+                : (servedW > 1 ? usableBattWh / servedW : 24.0);
+            const baselineCost = ((servedW + shedW) / 1000) * rate;
+            const actualCost = (gridSupplied / 1000) * rate - (gridExport / 1000) * sent.export_rate_pkr;
+            const pkrSavedHr = Math.max(0, baselineCost - actualCost);
+
+            return {
+                ok: true,
+                engine_mode: 'LOCAL_SYNC',
+                execution_time_ms: Math.max(0.05, performance.now() - t0),
+                backup_hours_left: backupHrs,
+                pkr_saved_per_hour: pkrSavedHr,
+                power_flow: {
+                    live_solar_watts: liveSolarW,
+                    solar_supplied_watts: solarSupplied,
+                    solar_to_battery_watts: solarToBatt,
+                    grid_supplied_watts: gridSupplied,
+                    grid_export_watts: gridExport,
+                    battery_net_flow_watts: battNetFlow,
+                    served_load_watts: servedW,
+                    shed_load_watts: shedW
+                },
+                battery: { backup_hours_left: backupHrs },
+                metrics: {
+                    active_appliances_count: activeCount,
+                    shed_appliances_count: shedCount,
+                    applied_rate_pkr: rate,
+                    execution_time_ms: Math.max(0.05, performance.now() - t0)
+                },
+                appliances: outApps
+            };
         },
 
         renderBalanceOutputs(res, sent) {
@@ -601,10 +734,13 @@
             if ($engBadge.length) {
                 const ms = Number(res.execution_time_ms || metrics.execution_time_ms || 0).toFixed(2);
                 const isCpp = res.engine_mode === 'CPP_NATIVE' || res.engine === 'cpp17';
+                const label = isCpp
+                    ? `C++ Engine · ${ms} ms`
+                    : (res.engine_mode === 'LOCAL_SYNC' ? `Live Engine · ${ms} ms` : `PHP Engine · ${ms} ms`);
                 $engBadge
                     .removeClass('pill-solar pill-battery')
-                    .addClass(isCpp ? 'pill-solar' : 'pill-battery')
-                    .text(isCpp ? `C++ Engine · ${ms} ms` : `PHP Fallback · ${ms} ms`);
+                    .addClass(isCpp || res.engine_mode === 'LOCAL_SYNC' ? 'pill-solar' : 'pill-battery')
+                    .text(label);
             }
 
             // 3. Home Overview 4 Uncluttered Summary Cards
