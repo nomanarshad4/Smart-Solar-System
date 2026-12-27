@@ -8,10 +8,12 @@
 :root,
 [data-theme="light"] {
     /* Warm Parchment & Pond-Moss Editorial Palette */
-    --bg-canvas: #EFE8D8;
-    --bg-canvas-accent: radial-gradient(circle at 14% 12%, rgba(255, 250, 240, 0.78), transparent 52%),
-                        radial-gradient(circle at 86% 84%, rgba(217, 119, 6, 0.14), transparent 55%),
-                        radial-gradient(circle at 50% 50%, rgba(59, 110, 76, 0.08), transparent 65%);
+    --bg-canvas: #6B7042;
+    --bg-canvas-accent:
+        radial-gradient(circle at 15% 25%, rgba(56, 128, 72, 0.55), transparent 55%),
+        radial-gradient(circle at 52% 45%, rgba(226, 174, 58, 0.58), transparent 58%),
+        radial-gradient(circle at 86% 72%, rgba(212, 92, 34, 0.60), transparent 55%),
+        linear-gradient(125deg, #2D6A43 0%, #879E4B 34%, #D99B38 66%, #BF4F24 100%);
     --bg-surface: rgba(252, 249, 242, 0.86);
     --bg-surface-solid: #FCF9F2;
     --bg-subtle: rgba(235, 227, 210, 0.86);
@@ -64,10 +66,12 @@
 
 [data-theme="dark"] {
     /* Warm Charcoal-Espresso, Golden Ochre & Terracotta Palette */
-    --bg-canvas: #141210;
-    --bg-canvas-accent: radial-gradient(circle at 16% 10%, rgba(224, 142, 54, 0.11), transparent 46%),
-                        radial-gradient(circle at 84% 20%, rgba(217, 93, 57, 0.09), transparent 48%),
-                        radial-gradient(circle at 50% 88%, rgba(107, 158, 120, 0.08), transparent 55%);
+    --bg-canvas: #1D2114;
+    --bg-canvas-accent:
+        radial-gradient(circle at 14% 22%, rgba(42, 108, 66, 0.52), transparent 52%),
+        radial-gradient(circle at 50% 48%, rgba(196, 138, 34, 0.36), transparent 58%),
+        radial-gradient(circle at 86% 70%, rgba(186, 68, 26, 0.48), transparent 54%),
+        linear-gradient(125deg, #173322 0%, #3E4A1E 36%, #6E4A16 68%, #592312 100%);
     --bg-surface: rgba(28, 25, 23, 0.78);
     --bg-surface-solid: #1C1917;
     --bg-subtle: rgba(41, 37, 36, 0.78);
