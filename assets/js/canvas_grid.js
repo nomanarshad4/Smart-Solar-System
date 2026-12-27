@@ -19,29 +19,29 @@
 
     const THEMES = {
         light: {
-            bg: '#F8FAFC',
-            card: '#FFFFFF',
-            cardSubtle: '#F1F5F9',
-            border: '#E2E8F0',
-            lineIdle: '#CBD5E1',
-            textPrimary: '#0F172A',
-            textSecondary: '#475569',
-            textMuted: '#64748B',
+            bg: '#E8ECF3',
+            card: 'rgba(255, 255, 255, 0.88)',
+            cardSubtle: '#EFF3F8',
+            border: 'rgba(15, 23, 42, 0.14)',
+            lineIdle: '#B8C2D1',
+            textPrimary: '#0B1120',
+            textSecondary: '#334155',
+            textMuted: '#555C68',
             solar: '#059669',
-            solarSoft: '#ECFDF5',
+            solarSoft: 'rgba(5, 150, 105, 0.12)',
             battery: '#D97706',
-            batterySoft: '#FFFBEB',
+            batterySoft: 'rgba(217, 119, 6, 0.12)',
             grid: '#0284C7',
-            gridSoft: '#F0F9FF',
+            gridSoft: 'rgba(2, 132, 199, 0.12)',
             danger: '#DC2626',
-            dangerSoft: '#FEF2F2'
+            dangerSoft: 'rgba(220, 38, 38, 0.12)'
         },
         dark: {
-            bg: '#0B1120',
-            card: '#111827',
-            cardSubtle: '#1E293B',
-            border: '#273449',
-            lineIdle: '#334155',
+            bg: '#080D16',
+            card: 'rgba(15, 23, 42, 0.82)',
+            cardSubtle: '#172033',
+            border: 'rgba(255, 255, 255, 0.14)',
+            lineIdle: '#2D3A4F',
             textPrimary: '#F8FAFC',
             textSecondary: '#CBD5E1',
             textMuted: '#94A3B8',
@@ -56,8 +56,8 @@
         }
     };
 
-    const FONT_SANS = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    const FONT_MONO = '"JetBrains Mono", Consolas, monospace';
+    const FONT_SANS = '"Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
+    const FONT_MONO = '"IBM Plex Mono", Consolas, monospace';
 
     function roundedRectPath(ctx, x, y, w, h, r) {
         const radius = Math.min(r, w / 2, h / 2);
