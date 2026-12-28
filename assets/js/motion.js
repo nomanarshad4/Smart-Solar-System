@@ -150,9 +150,28 @@
         observer.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
     }
 
+    function initKprTopNavMotion() {
+        const navLinks = document.querySelectorAll('.sl-header-pill .sl-nav-link, .sl-header-pill .sl-cta-pill span:first-child');
+        if (!navLinks.length) return;
+
+        navLinks.forEach((el, idx) => {
+            const original = (el.textContent || '').trim();
+            if (!original) return;
+            el.setAttribute('data-kpr-nav', original);
+
+            const triggerEl = el.closest('a') || el;
+            triggerEl.addEventListener('mouseenter', () => scrambleText(el, original));
+            triggerEl.addEventListener('focus', () => scrambleText(el, original));
+
+            // Subtle KPRverse boot decode on initial page load
+            window.setTimeout(() => scrambleText(el, original), 80 + idx * 45);
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initDrawerCloseControls();
         initKprDrawerMotion();
+        initKprTopNavMotion();
         initScrollReveals();
     });
 })(window);

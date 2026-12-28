@@ -232,28 +232,65 @@ body {
 }
 
 .sl-nav-link {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
     height: 40px;
     padding: 0 15px;
-    border-radius: var(--radius-pill);
+    border-radius: 6px;
     display: inline-flex;
     align-items: center;
-    font-size: 14.5px;
-    font-weight: 500;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: #A9B8B1;
     text-decoration: none;
     white-space: nowrap;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: color 0.18s ease;
 }
 
-.sl-nav-link:hover {
-    color: #FDFDF8;
-    background-color: rgba(16, 43, 35, 0.65);
+.sl-nav-link::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #FDFDF8;
+    z-index: -1;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sl-nav-link:hover::before,
+.sl-nav-link:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+}
+
+.sl-nav-link:hover,
+.sl-nav-link:focus-visible {
+    color: #050B09;
 }
 
 .sl-nav-link.active {
     color: #050B09;
     background-color: var(--accent-loud);
-    font-weight: 600;
+    font-weight: 700;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+
+.sl-nav-link.active::before {
+    display: none;
+}
+
+[data-theme="light"] .sl-nav-link::before {
+    background: #0D7A3E;
+}
+
+[data-theme="light"] .sl-nav-link:hover,
+[data-theme="light"] .sl-nav-link:focus-visible {
+    color: #FFFFFF;
 }
 
 .sl-header-right {
@@ -304,17 +341,22 @@ body {
 .sl-header-pill .sl-cta-pill.btn-interactive {
     height: 44px;
     padding: 0 20px;
-    border-radius: var(--radius-pill);
+    border-radius: 6px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px));
     background-color: #EEF1EC;
     border: 1px solid transparent;
     color: #050B09;
-    font-size: 14px;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .sl-header-pill .sl-cta-pill:hover,
