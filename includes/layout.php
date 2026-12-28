@@ -82,6 +82,7 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
 
             <nav class="sl-nav" aria-label="Primary Navigation">
                 <?php foreach ($navItems as $item): ?>
+                    <?php if ($item['key'] === 'home') continue; ?>
                     <?php $isActive = ($activeNav === $item['key']); ?>
                     <a href="<?php echo htmlspecialchars($item['href'], ENT_QUOTES, 'UTF-8'); ?>"
                        class="sl-nav-link<?php echo $isActive ? ' active' : ''; ?>"
@@ -92,6 +93,11 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
             </nav>
 
             <div class="sl-header-right">
+                <a href="index.php"
+                   class="sl-nav-link<?php echo $activeNav === 'home' ? ' active' : ''; ?>"
+                   <?php echo $activeNav === 'home' ? 'aria-current="page"' : ''; ?>>
+                    Overview
+                </a>
                 <a href="report.php" class="sl-nav-link sl-report-pill">Report</a>
                 <a href="login.php" class="sl-cta-pill btn-interactive">
                     <span><?php echo $isSignedIn ? htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') . ' · Account' : 'Sign in'; ?></span>
