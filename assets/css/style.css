@@ -1186,13 +1186,23 @@ body {
     margin-top: 2px;
 }
 
-.status-banner .btn {
+.status-banner .btn,
+.status-banner .btn.btn-soft {
     height: 44px;
     padding: 0 22px;
     border-radius: var(--radius-pill);
-    background: #050B09;
+    background-color: #050B09;
+    background-image: linear-gradient(90deg, #FDFDF8 0%, #FDFDF8 100%);
     border-color: #050B09;
-    color: #FDFDF8;
+    color: #FDFDF8 !important;
+    font-weight: 600;
+}
+
+.status-banner .btn:hover,
+.status-banner .btn.btn-soft:hover {
+    background-size: 100% 100%;
+    border-color: #050B09 !important;
+    color: #050B09 !important;
 }
 
 .status-banner.tone-blue .btn {
