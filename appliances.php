@@ -17,7 +17,7 @@ require_once __DIR__ . '/includes/layout.php';
 render_page_start(
     'My Appliances',
     'appliances',
-    'Add, edit, or organize your appliances by room and outage priority. Changes update the optimizer immediately.'
+    'Organize home appliances by room and outage priority.'
 );
 ?>
 

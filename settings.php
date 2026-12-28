@@ -19,7 +19,7 @@ $currentUser = $_SESSION['voltgrid_user'] ?? null;
 render_page_start(
     'Settings & Account',
     'settings',
-    'Customize your solar panel size, battery protection floor, local PKR electricity rates, and account.'
+    'Configure solar panels, battery floor, and PKR tariffs.'
 );
 ?>
 

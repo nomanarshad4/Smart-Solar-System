@@ -16,7 +16,7 @@ require_once __DIR__ . '/includes/layout.php';
 render_page_start(
     'Smart Rules & Schedules',
     'schedules',
-    'Automate peak-hour savings, protect your home battery lifespan, and receive low-solar alerts.'
+    'Automate peak-hour savings and battery protection rules.'
 );
 ?>
 

@@ -20,7 +20,7 @@ require_once __DIR__ . '/includes/layout.php';
 render_page_start(
     'Home Overview',
     'home',
-    'Live solar generation, battery backup, and everyday savings at a glance.'
+    'Live solar power, battery backup, and daily savings.'
 );
 ?>
 

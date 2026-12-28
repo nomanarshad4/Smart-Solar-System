@@ -18,7 +18,7 @@ require_once __DIR__ . '/includes/layout.php';
 render_page_start(
     'Bills & Analytics',
     'analytics',
-    'Compare your estimated monthly PKR electricity bill, inspect 24-hour solar coverage, and review outage events.'
+    'Track monthly PKR bills, 24-hour solar, and outage logs.'
 );
 ?>
 

@@ -17,7 +17,7 @@ require_once __DIR__ . '/includes/layout.php';
 render_page_start(
     'Outage & Weather Simulator',
     'simulator',
-    'Test cloudy skies, battery limits, grid outages, and Pakistani Peak Hours in real time.'
+    'Test clouds, battery limits, and grid outages live.'
 );
 ?>
 
