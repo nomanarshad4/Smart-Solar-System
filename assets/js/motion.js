@@ -226,7 +226,10 @@
                 btn.className = 'vg-site-option' + (opt.value === select.value ? ' is-selected' : '');
                 btn.setAttribute('role', 'option');
                 btn.setAttribute('aria-selected', opt.value === select.value ? 'true' : 'false');
-                btn.textContent = opt.textContent;
+                const label = opt.textContent || '';
+                btn.setAttribute('data-kpr-site', label);
+                btn.textContent = label;
+                btn.addEventListener('mouseenter', () => scrambleText(btn, label));
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (select.value !== opt.value) {
@@ -246,6 +249,13 @@
             const willOpen = !wrap.classList.contains('open');
             wrap.classList.toggle('open', willOpen);
             trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) {
+                const items = menu.querySelectorAll('.vg-site-option[data-kpr-site]');
+                items.forEach((item, idx) => {
+                    const target = item.getAttribute('data-kpr-site') || '';
+                    window.setTimeout(() => scrambleText(item, target), 25 + idx * 35);
+                });
+            }
         });
 
         document.addEventListener('click', (e) => {

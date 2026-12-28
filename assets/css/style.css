@@ -564,27 +564,36 @@ body {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: calc(100% + 6px);
+    top: calc(100% + 6px);
+    bottom: auto;
     background: #050B09;
     border: 1px solid rgba(96, 253, 96, 0.45);
     border-radius: 10px;
     padding: 4px;
-    display: none;
+    display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     z-index: 120;
-    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s ease;
 }
 
 .vg-site-dropdown.open .vg-site-menu {
-    display: flex;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
 }
 
 .vg-site-option {
     width: 100%;
-    padding: 8px 10px;
+    padding: 8px 11px;
     border: none;
-    border-radius: 7px;
+    border-radius: 4px;
     background: transparent;
     color: #FDFDF8;
     font-family: var(--font-sans);
@@ -592,7 +601,8 @@ body {
     font-weight: 500;
     text-align: left;
     cursor: pointer;
-    transition: background-color 0.14s ease, color 0.14s ease;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+    transition: background-color 0.14s ease, color 0.14s ease, transform 0.16s ease;
 }
 
 .vg-site-option:hover,
@@ -600,6 +610,7 @@ body {
     background: #60FD60;
     color: #050B09;
     font-weight: 700;
+    transform: translateX(2px);
 }
 
 [data-theme="light"] .vg-site-trigger {
