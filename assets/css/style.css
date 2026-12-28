@@ -180,8 +180,9 @@ body {
 }
 
 .sl-menu-btn {
-    width: 40px;
     height: 40px;
+    padding: 0 14px;
+    gap: 8px;
     border-radius: var(--radius-pill);
     border: 1px solid rgba(253, 253, 248, 0.14);
     background: rgba(18, 48, 42, 0.7);
@@ -190,7 +191,15 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.sl-menu-text {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
 }
 
 .sl-menu-btn:hover {

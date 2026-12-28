@@ -69,18 +69,14 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
         <div class="sl-header-pill">
             <div class="sl-header-left">
                 <button type="button" id="mobileMenuBtn" class="sl-menu-btn" aria-label="Open menu and site selector" aria-controls="appSidebar">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                         <line x1="4" y1="7" x2="20" y2="7"></line>
                         <line x1="4" y1="12" x2="20" y2="12"></line>
                         <line x1="4" y1="17" x2="20" y2="17"></line>
                     </svg>
+                    <span class="sl-menu-text mono">MENU</span>
                 </button>
                 <a href="index.php" class="sl-brand">
-                    <span class="sl-brand-icon" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"></polyline>
-                        </svg>
-                    </span>
                     <span class="sl-brand-name">VoltGrid</span>
                 </a>
             </div>
