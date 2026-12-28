@@ -90,7 +90,7 @@ render_page_start(
             <h2 id="powerFlowHeading" class="card-title">Live Energy Flow</h2>
             <p class="card-subtitle">See where your electricity is coming from right now — Solar Panels, Home Battery, or Grid Power.</p>
         </div>
-        <a href="analytics.php" class="btn btn-ghost btn-sm">View 24-Hour Chart &rarr;</a>
+        <a href="analytics.php" class="btn btn-neon-pill btn-sm">View 24-Hour Chart &rarr;</a>
     </div>
     <div class="flow-canvas-wrap">
         <canvas id="microgridCanvas" width="900" height="340" aria-label="Live home energy flow between Solar Panels, Home Battery, Grid Power, and Your Home"></canvas>

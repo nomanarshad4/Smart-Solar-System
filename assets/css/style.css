@@ -2586,6 +2586,30 @@ body {
     }
 }
 
+.btn.btn-neon-pill {
+    height: 40px;
+    padding: 0 20px;
+    border-radius: var(--radius-pill);
+    background-color: #60FD60;
+    background-image: linear-gradient(90deg, #FDFDF8 0%, #FDFDF8 100%);
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    background-position: left center;
+    border: 1px solid #60FD60;
+    color: #050B09 !important;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.btn.btn-neon-pill:hover {
+    background-size: 100% 100%;
+    border-color: #FDFDF8 !important;
+    color: #050B09 !important;
+}
+
 /* =============================================================================
  * WikiGuard-Inspired Bubble Color-Fill & Search-Bar Animation (VoltGrid Theme)
  * ============================================================================= */
