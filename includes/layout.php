@@ -221,11 +221,6 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
                         <span class="kpr-sq" aria-hidden="true"></span>
                         <span><?php echo htmlspecialchars(strtoupper($pageTitle), ENT_QUOTES, 'UTF-8'); ?></span>
                     </h1>
-                    <div class="kpr-header-body">
-                        <?php if ($pageSubtitle !== ''): ?>
-                            <p class="page-subtitle kpr-editorial-lead"><?php echo htmlspecialchars($pageSubtitle, ENT_QUOTES, 'UTF-8'); ?></p>
-                        <?php endif; ?>
-                    </div>
                     <div id="pageHeaderActions" class="page-header-actions"></div>
                 </header>
 
