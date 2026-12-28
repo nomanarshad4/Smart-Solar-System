@@ -88,7 +88,6 @@ render_page_start(
     <div class="card-header">
         <div>
             <h2 id="powerFlowHeading" class="card-title">Live Energy Flow</h2>
-            <p class="card-subtitle">See where your electricity is coming from right now — Solar Panels, Home Battery, or Grid Power.</p>
         </div>
         <a href="analytics.php" class="btn btn-neon-pill btn-sm">View 24-Hour Chart &rarr;</a>
     </div>
