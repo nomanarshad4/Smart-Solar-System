@@ -795,9 +795,16 @@ body {
 }
 
 .kpr-row-compact {
+    position: relative;
+    z-index: 1;
     padding-top: 8px;
     border-top: 1px solid rgba(253, 253, 248, 0.08);
     align-items: center;
+}
+
+.kpr-row-compact.is-menu-open,
+.kpr-row-compact:has(.vg-site-dropdown.open) {
+    z-index: 250;
 }
 
 .kpr-row-compact:first-child {

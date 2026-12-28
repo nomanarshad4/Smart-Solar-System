@@ -238,16 +238,20 @@
                     }
                     syncFromSelect();
                     wrap.classList.remove('open');
+                    if (rowEl) rowEl.classList.remove('is-menu-open');
                     trigger.setAttribute('aria-expanded', 'false');
                 });
                 menu.appendChild(btn);
             });
         }
 
+        const rowEl = parent.closest('.kpr-row-compact');
+
         trigger.addEventListener('click', (e) => {
             e.stopPropagation();
             const willOpen = !wrap.classList.contains('open');
             wrap.classList.toggle('open', willOpen);
+            if (rowEl) rowEl.classList.toggle('is-menu-open', willOpen);
             trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
             if (willOpen) {
                 const items = menu.querySelectorAll('.vg-site-option[data-kpr-site]');
@@ -261,6 +265,7 @@
         document.addEventListener('click', (e) => {
             if (!wrap.contains(e.target)) {
                 wrap.classList.remove('open');
+                if (rowEl) rowEl.classList.remove('is-menu-open');
                 trigger.setAttribute('aria-expanded', 'false');
             }
         });
