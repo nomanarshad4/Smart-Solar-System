@@ -24,18 +24,7 @@ render_page_start(
 );
 ?>
 
-<!-- 1. PLAIN-ENGLISH LIVE STATUS BANNER -->
-<section id="plainStatusBanner" class="status-banner" aria-live="polite">
-    <div class="status-banner-left">
-        <span class="status-dot-ring" aria-hidden="true"></span>
-        <div>
-            <div id="plainStatusHeadline" class="status-banner-title">Checking your home energy balance...</div>
-        </div>
-    </div>
-    <a href="simulator.php" class="btn btn-soft btn-sm">Open Outage Simulator &rarr;</a>
-</section>
-
-<!-- 2. FOUR UNCLUTTERED SUMMARY CARDS -->
+<!-- 1. FOUR UNCLUTTERED SUMMARY CARDS -->
 <section class="summary-grid-4" aria-label="Home Energy Summary">
     <article class="stat-card">
         <div class="stat-top">
