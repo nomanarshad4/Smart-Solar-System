@@ -107,11 +107,14 @@
 
             const markup = `
                 <aside id="vgAssistantDock" class="vg-assistant-dock no-print" aria-label="VoltGrid Voice and Chat Assistant">
-                    <!-- Collapsed Dock Launcher -->
-                    <button type="button" id="vgAssistantToggle" class="vg-assistant-launcher" aria-expanded="false" aria-controls="vgAssistantPanel">
-                        <span class="vg-led" id="vgLauncherLed"></span>
-                        <span class="vg-launcher-label">VoltGrid Assistant</span>
-                        <span class="vg-launcher-tag">${this.speechRecSupported ? 'Voice &amp; Chat' : 'Chat'}</span>
+                    <!-- Collapsed Dock Launcher (Glowing VoltGrid AI Orb) -->
+                    <button type="button" id="vgAssistantToggle" class="vg-assistant-launcher vg-orb-launcher" aria-expanded="false" aria-controls="vgAssistantPanel" aria-label="Open VoltGrid Voice & Chat Assistant" title="VoltGrid Assistant">
+                        <span class="vg-orb-halo" aria-hidden="true"></span>
+                        <span class="vg-orb-ring" aria-hidden="true"></span>
+                        <span class="vg-orb-dots" aria-hidden="true"></span>
+                        <span class="vg-orb-core" aria-hidden="true">
+                            <span class="vg-led" id="vgLauncherLed"></span>
+                        </span>
                     </button>
 
                     <!-- Expanded Dockable Assistant Drawer -->

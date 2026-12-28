@@ -2223,34 +2223,95 @@ body {
     gap: 10px;
 }
 
-.vg-assistant-launcher {
+.vg-assistant-launcher.vg-orb-launcher {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    background-color: #0A1D17;
-    color: #FDFDF8;
-    border: 1px solid rgba(253, 253, 248, 0.18);
-    border-radius: var(--radius-pill);
-    padding: 7px 14px;
-    font-family: var(--font-sans);
-    font-size: 12.5px;
-    font-weight: 600;
+    justify-content: center;
     cursor: pointer;
-    box-shadow: var(--shadow-md);
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.vg-assistant-launcher:hover {
-    transform: translateY(-2px);
-    background-color: #0D3B2E;
+.vg-assistant-launcher.vg-orb-launcher:hover {
+    transform: translateY(-2px) scale(1.08);
 }
 
-.vg-launcher-tag {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    color: #A9B8B1;
-    padding-left: 7px;
-    border-left: 1px solid rgba(253, 253, 248, 0.2);
+.vg-assistant-launcher.vg-orb-launcher:active {
+    transform: scale(0.94);
+}
+
+.vg-orb-halo {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96, 253, 96, 0.42) 0%, rgba(13, 59, 46, 0.22) 55%, transparent 72%);
+    filter: blur(6px);
+    animation: vgOrbBreathe 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.vg-orb-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+        from 20deg,
+        #60FD60 0deg,
+        #82FD81 85deg,
+        #0D3B2E 155deg,
+        #ECB159 225deg,
+        #60FD60 310deg,
+        #60FD60 360deg
+    );
+    box-shadow:
+        0 0 18px rgba(96, 253, 96, 0.48),
+        0 8px 24px rgba(0, 0, 0, 0.55);
+    animation: vgOrbSpin 6s linear infinite;
+}
+
+.vg-orb-dots {
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    border: 2.5px dotted rgba(253, 253, 248, 0.72);
+    animation: vgOrbSpin 12s linear infinite reverse;
+    pointer-events: none;
+}
+
+.vg-orb-core {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #102B23 0%, #050B09 62%, #020504 100%);
+    box-shadow:
+        inset 0 2px 6px rgba(96, 253, 96, 0.28),
+        inset 0 -6px 12px rgba(236, 177, 89, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vg-orb-core .vg-led {
+    width: 7px;
+    height: 7px;
+    box-shadow: 0 0 10px #60FD60;
+}
+
+@keyframes vgOrbSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes vgOrbBreathe {
+    0%, 100% { opacity: 0.72; transform: scale(0.96); }
+    50% { opacity: 1; transform: scale(1.06); }
 }
 
 .vg-led {
