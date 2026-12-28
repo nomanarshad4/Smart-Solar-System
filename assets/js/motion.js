@@ -61,8 +61,98 @@
         targets.forEach((el) => observer.observe(el));
     }
 
+    function scrambleText(el, targetText, totalFrames = 11, frameMs = 24) {
+        if (!el || !targetText || REDUCED_MOTION) return;
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#_';
+        let frame = 0;
+        if (el._kprTimer) window.clearInterval(el._kprTimer);
+
+        el._kprTimer = window.setInterval(() => {
+            frame += 1;
+            const locked = Math.floor((frame / totalFrames) * targetText.length);
+            let out = '';
+            for (let i = 0; i < targetText.length; i++) {
+                if (targetText[i] === ' ') {
+                    out += ' ';
+                } else if (i < locked) {
+                    out += targetText[i];
+                } else {
+                    out += chars[Math.floor(Math.random() * chars.length)];
+                }
+            }
+            el.textContent = out;
+            if (frame >= totalFrames) {
+                window.clearInterval(el._kprTimer);
+                el._kprTimer = null;
+                el.textContent = targetText;
+            }
+        }, frameMs);
+    }
+
+    function triggerKprWipe(link) {
+        if (!link || REDUCED_MOTION) return;
+        const textEl = link.querySelector('.kpr-link-text');
+        const tagEl = link.querySelector('.kpr-page-tag');
+        const target = link.getAttribute('data-kpr-text') || '';
+        const tagTarget = tagEl ? (tagEl.getAttribute('data-kpr-page') || tagEl.textContent || '') : '';
+
+        if (link._kprWipeTimer) {
+            window.clearTimeout(link._kprWipeTimer);
+            link._kprWipeTimer = null;
+        }
+
+        link.classList.remove('is-wiping');
+        void link.offsetWidth;
+        link.classList.add('is-wiping');
+
+        link._kprWipeTimer = window.setTimeout(() => {
+            link.classList.remove('is-wiping');
+            link._kprWipeTimer = null;
+        }, 360);
+
+        scrambleText(textEl, target, 12, 24);
+        if (tagEl && tagTarget) {
+            scrambleText(tagEl, tagTarget, 8, 22);
+        }
+    }
+
+    function initKprDrawerMotion() {
+        const sidebar = document.getElementById('appSidebar');
+        if (!sidebar) return;
+        const links = sidebar.querySelectorAll('.kpr-nav-link[data-kpr-text]');
+        if (!links.length) return;
+
+        let openTimers = [];
+
+        function clearOpenTimers() {
+            openTimers.forEach((id) => window.clearTimeout(id));
+            openTimers = [];
+        }
+
+        links.forEach((link) => {
+            link.addEventListener('mouseenter', () => triggerKprWipe(link));
+        });
+
+        let wasOpen = sidebar.classList.contains('open');
+        const observer = new MutationObserver(() => {
+            const isOpen = sidebar.classList.contains('open');
+            if (isOpen && !wasOpen) {
+                clearOpenTimers();
+                links.forEach((link, idx) => {
+                    const id = window.setTimeout(() => triggerKprWipe(link), 70 + idx * 48);
+                    openTimers.push(id);
+                });
+            } else if (!isOpen && wasOpen) {
+                clearOpenTimers();
+            }
+            wasOpen = isOpen;
+        });
+        observer.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initDrawerCloseControls();
+        initKprDrawerMotion();
         initScrollReveals();
     });
 })(window);

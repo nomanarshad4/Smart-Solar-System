@@ -126,8 +126,8 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
     <div id="sidebarBackdrop" class="sidebar-backdrop no-print"></div>
 
     <div class="app-shell">
-        <!-- CLEAN GLITCH-FREE SLIDE-OVER SIDEBAR DRAWER -->
-        <aside id="appSidebar" class="app-sidebar no-print" aria-label="Site & Menu Drawer">
+        <!-- KPRVERSE-INSPIRED SLIDE-OVER NAVIGATION DRAWER -->
+        <aside id="appSidebar" class="app-sidebar kpr-drawer no-print" aria-label="Site & Menu Drawer">
             <div class="sidebar-top">
                 <div class="sidebar-head-row">
                     <a href="index.php" class="sl-brand">
@@ -141,73 +141,96 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
                     <button type="button" id="drawerCloseBtn" class="sl-close-btn" aria-label="Close menu">&times;</button>
                 </div>
 
-                <!-- Active Site Quick Selector (ID preserved for app.js & assistant.js) -->
-                <div class="sidebar-site-picker">
-                    <label for="globalSiteSelect">ACTIVE SITE</label>
-                    <select id="globalSiteSelect" class="form-select form-select-sm" aria-label="Select active solar site">
-                        <option value="1">Residential Solar Home</option>
-                        <option value="2">University Computer Lab</option>
-                        <option value="3">Small Medical Clinic</option>
-                    </select>
+                <!-- KPRverse 2-Column Editorial Navigation -->
+                <div class="kpr-section kpr-nav-section">
+                    <div class="kpr-rail-label mono"><span class="kpr-sq" aria-hidden="true"></span>NAVIGATION</div>
+                    <nav class="sidebar-nav kpr-nav-list" aria-label="Drawer Navigation">
+                        <?php foreach ($navItems as $idx => $item): ?>
+                            <?php
+                            $isActive = ($activeNav === $item['key']);
+                            $pageCode = 'PAGE ' . str_pad((string) ($idx + 1), 3, '0', STR_PAD_LEFT);
+                            $upperLabel = strtoupper($item['label']);
+                            ?>
+                            <a href="<?php echo htmlspecialchars($item['href'], ENT_QUOTES, 'UTF-8'); ?>"
+                               class="nav-link kpr-nav-link<?php echo $isActive ? ' active' : ''; ?>"
+                               data-kpr-text="<?php echo htmlspecialchars($upperLabel, ENT_QUOTES, 'UTF-8'); ?>"
+                               style="--kpr-i: <?php echo (int) $idx; ?>;"
+                               <?php echo $isActive ? 'aria-current="page"' : ''; ?>>
+                                <span class="kpr-link-pill">
+                                    <span class="kpr-link-text"><?php echo htmlspecialchars($upperLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+                                </span>
+                                <span class="kpr-page-tag mono" data-kpr-page="<?php echo htmlspecialchars($pageCode, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($pageCode, ENT_QUOTES, 'UTF-8'); ?></span>
+                            </a>
+                        <?php endforeach; ?>
+                    </nav>
                 </div>
-
-                <!-- Navigation Menu -->
-                <nav class="sidebar-nav">
-                    <?php foreach ($navItems as $idx => $item): ?>
-                        <?php $isActive = ($activeNav === $item['key']); ?>
-                        <a href="<?php echo htmlspecialchars($item['href'], ENT_QUOTES, 'UTF-8'); ?>"
-                           class="nav-link<?php echo $isActive ? ' active' : ''; ?>"
-                           <?php echo $isActive ? 'aria-current="page"' : ''; ?>>
-                            <span class="mono nav-num"><?php echo str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT); ?></span>
-                            <span><?php echo htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'); ?></span>
-                        </a>
-                    <?php endforeach; ?>
-                </nav>
             </div>
 
-            <div class="sidebar-footer">
+            <div class="sidebar-footer kpr-footer">
+                <!-- Active Site Quick Selector (ID preserved for app.js & assistant.js) -->
+                <div class="kpr-section kpr-row-compact">
+                    <label class="kpr-rail-label mono" for="globalSiteSelect"><span class="kpr-sq" aria-hidden="true"></span>ACTIVE SITE</label>
+                    <div class="kpr-row-control">
+                        <select id="globalSiteSelect" class="form-select form-select-sm" aria-label="Select active solar site">
+                            <option value="1">Residential Solar Home</option>
+                            <option value="2">University Computer Lab</option>
+                            <option value="3">Small Medical Clinic</option>
+                        </select>
+                    </div>
+                </div>
+
                 <!-- Light / Dark Theme Toggle (IDs preserved for app.js) -->
-                <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch between Light and Dark theme">
-                    <span class="theme-toggle-label">
-                        <svg id="themeIconSun" class="sl-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4"></circle>
-                            <line x1="12" y1="2" x2="12" y2="4"></line>
-                            <line x1="12" y1="20" x2="12" y2="22"></line>
-                            <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
-                            <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
-                            <line x1="2" y1="12" x2="4" y2="12"></line>
-                            <line x1="20" y1="12" x2="22" y2="12"></line>
-                            <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
-                            <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
-                        </svg>
-                        <svg id="themeIconMoon" class="sl-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                        </svg>
-                        <span id="themeToggleText">Dark Mode</span>
-                    </span>
-                    <span class="theme-pill-indicator" id="themePillTrack">
-                        <span class="theme-pill-thumb"></span>
-                    </span>
-                </button>
+                <div class="kpr-section kpr-row-compact">
+                    <span class="kpr-rail-label mono"><span class="kpr-sq" aria-hidden="true"></span>THEME</span>
+                    <div class="kpr-row-control">
+                        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Switch between Light and Dark theme">
+                            <span class="theme-toggle-label">
+                                <svg id="themeIconSun" class="sl-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="4"></circle>
+                                    <line x1="12" y1="2" x2="12" y2="4"></line>
+                                    <line x1="12" y1="20" x2="12" y2="22"></line>
+                                    <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+                                    <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+                                    <line x1="2" y1="12" x2="4" y2="12"></line>
+                                    <line x1="20" y1="12" x2="22" y2="12"></line>
+                                    <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
+                                    <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+                                </svg>
+                                <svg id="themeIconMoon" class="sl-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                                </svg>
+                                <span id="themeToggleText">Dark Mode</span>
+                            </span>
+                            <span class="theme-pill-indicator" id="themePillTrack">
+                                <span class="theme-pill-thumb"></span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
 
                 <!-- User Account Card -->
-                <div class="sidebar-account">
-                    <div class="account-avatar"><?php echo htmlspecialchars($initials, ENT_QUOTES, 'UTF-8'); ?></div>
-                    <div class="account-meta">
-                        <div class="account-name"><?php echo htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?></div>
-                        <div class="account-sub"><?php echo htmlspecialchars($userEmail, ENT_QUOTES, 'UTF-8'); ?></div>
+                <div class="kpr-section kpr-row-compact">
+                    <span class="kpr-rail-label mono"><span class="kpr-sq" aria-hidden="true"></span>ACCOUNT</span>
+                    <div class="kpr-row-control">
+                        <div class="sidebar-account">
+                            <div class="account-avatar"><?php echo htmlspecialchars($initials, ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div class="account-meta">
+                                <div class="account-name"><?php echo htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); ?></div>
+                                <div class="account-sub"><?php echo htmlspecialchars($userEmail, ENT_QUOTES, 'UTF-8'); ?></div>
+                            </div>
+                            <?php if ($isSignedIn): ?>
+                                <button type="button" id="sidebarLogoutBtn" class="icon-btn icon-btn-sm" title="Sign out" aria-label="Sign out">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                        <polyline points="16 17 21 12 16 7"></polyline>
+                                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                                    </svg>
+                                </button>
+                            <?php else: ?>
+                                <a href="login.php" class="btn btn-soft btn-xs">Sign In</a>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                    <?php if ($isSignedIn): ?>
-                        <button type="button" id="sidebarLogoutBtn" class="icon-btn icon-btn-sm" title="Sign out" aria-label="Sign out">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                <polyline points="16 17 21 12 16 7"></polyline>
-                                <line x1="21" y1="12" x2="9" y2="12"></line>
-                            </svg>
-                        </button>
-                    <?php else: ?>
-                        <a href="login.php" class="btn btn-soft btn-xs">Sign In</a>
-                    <?php endif; ?>
                 </div>
             </div>
         </aside>
