@@ -160,10 +160,10 @@ body {
 
 .sl-header-pill {
     pointer-events: auto;
-    flex: 1 1 auto;
-    max-width: 1180px;
+    width: 100%;
+    max-width: 1240px;
     height: 68px;
-    margin: 0;
+    margin: 0 auto;
     padding: 0 10px 0 14px;
     border-radius: 34px;
     background: var(--header-glass);
@@ -174,7 +174,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 28px;
 }
 
 .sl-header-left {
@@ -233,7 +233,7 @@ body {
 .sl-nav {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 10px;
 }
 
 .sl-nav-link {
@@ -301,7 +301,9 @@ body {
 .sl-header-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 14px;
+    padding-left: 16px;
+    border-left: 1px solid rgba(253, 253, 248, 0.12);
     flex-shrink: 0;
 }
 
