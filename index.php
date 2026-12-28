@@ -30,7 +30,6 @@ render_page_start(
         <span class="status-dot-ring" aria-hidden="true"></span>
         <div>
             <div id="plainStatusHeadline" class="status-banner-title">Checking your home energy balance...</div>
-            <div id="plainStatusDetail" class="status-banner-sub">Connecting to your solar inverter and battery telemetry.</div>
         </div>
     </div>
     <a href="simulator.php" class="btn btn-soft btn-sm">Open Outage Simulator &rarr;</a>
