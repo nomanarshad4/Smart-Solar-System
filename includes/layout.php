@@ -234,12 +234,14 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
         <!-- MAIN CONTENT AREA -->
         <main class="app-main">
             <div class="page-container">
-                <header class="page-header reveal">
-                    <div>
-                        <div class="page-kicker mono">VOLTGRID // <?php echo htmlspecialchars(strtoupper($activeNav), ENT_QUOTES, 'UTF-8'); ?></div>
-                        <h1 class="page-title"><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></h1>
+                <header class="page-header kpr-page-header reveal">
+                    <h1 class="page-title kpr-section-tag mono">
+                        <span class="kpr-sq" aria-hidden="true"></span>
+                        <span><?php echo htmlspecialchars(strtoupper($pageTitle), ENT_QUOTES, 'UTF-8'); ?></span>
+                    </h1>
+                    <div class="kpr-header-body">
                         <?php if ($pageSubtitle !== ''): ?>
-                            <p class="page-subtitle"><?php echo htmlspecialchars($pageSubtitle, ENT_QUOTES, 'UTF-8'); ?></p>
+                            <p class="page-subtitle kpr-editorial-lead"><?php echo htmlspecialchars($pageSubtitle, ENT_QUOTES, 'UTF-8'); ?></p>
                         <?php endif; ?>
                     </div>
                     <div id="pageHeaderActions" class="page-header-actions"></div>
