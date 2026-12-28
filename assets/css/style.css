@@ -1102,11 +1102,12 @@ body {
 .delay-4 { transition-delay: 180ms; }
 
 .page-header.kpr-page-header {
-    display: grid;
-    grid-template-columns: minmax(170px, 240px) minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 24px;
-    padding: 8px 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 6px 0 16px;
     border-bottom: 1px solid var(--border);
 }
 
