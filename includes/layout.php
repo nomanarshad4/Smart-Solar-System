@@ -49,7 +49,7 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> — VoltGrid</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
         (function () {
             try {
@@ -221,6 +221,11 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
                         <span class="kpr-sq" aria-hidden="true"></span>
                         <span><?php echo htmlspecialchars(strtoupper($pageTitle), ENT_QUOTES, 'UTF-8'); ?></span>
                     </h1>
+                    <div class="kpr-header-body">
+                        <?php if ($pageSubtitle !== ''): ?>
+                            <p class="page-subtitle kpr-editorial-lead"><?php echo htmlspecialchars($pageSubtitle, ENT_QUOTES, 'UTF-8'); ?></p>
+                        <?php endif; ?>
+                    </div>
                     <div id="pageHeaderActions" class="page-header-actions"></div>
                 </header>
 
