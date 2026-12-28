@@ -372,6 +372,40 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
+.sl-header-pill .sl-brand-cta,
+.sl-header-pill .sl-brand-cta.btn-interactive {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 6px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    background-color: #60FD60;
+    border: 1px solid transparent;
+    color: #050B09;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.sl-header-pill .sl-brand-cta .sl-brand-name {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.sl-header-pill .sl-brand-cta:hover,
+.sl-header-pill .sl-brand-cta.btn-interactive:hover {
+    background-color: #82FD81;
+    color: #050B09;
+}
+
 .sl-header-pill .sl-cta-pill:hover,
 .sl-header-pill .sl-cta-pill.btn-interactive:hover {
     background-color: var(--accent-loud);
