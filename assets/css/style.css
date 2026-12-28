@@ -2512,3 +2512,121 @@ body {
         color: #050B09;
     }
 }
+
+/* =============================================================================
+ * WikiGuard-Inspired Bubble Color-Fill & Search-Bar Animation (VoltGrid Theme)
+ * ============================================================================= */
+@media screen {
+    .btn,
+    .btn-soft,
+    .btn-ghost,
+    .pill,
+    .sl-theme-switch,
+    .sl-menu-btn,
+    .sl-close-btn,
+    .sl-header-pill .sl-cta-pill,
+    .vg-site-trigger,
+    .vg-site-option,
+    .theme-toggle-btn,
+    .vg-quick-chip,
+    .filter-chip,
+    .tab-btn {
+        background-image: linear-gradient(90deg, #60FD60 0%, #60FD60 100%);
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        background-position: left center;
+        transition:
+            background-size 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.22s ease,
+            color 0.2s ease,
+            border-color 0.2s ease;
+    }
+
+    .btn:hover,
+    .btn-soft:hover,
+    .btn-ghost:hover,
+    .pill:hover,
+    .sl-theme-switch:hover,
+    .sl-menu-btn:hover,
+    .sl-close-btn:hover,
+    .sl-header-pill .sl-cta-pill:hover,
+    .vg-site-trigger:hover,
+    .vg-site-option:hover,
+    .vg-site-option.is-selected,
+    .theme-toggle-btn:hover,
+    .vg-quick-chip:hover,
+    .filter-chip:hover,
+    .filter-chip.active,
+    .tab-btn:hover,
+    .tab-btn.active {
+        background-size: 100% 100%;
+        color: #050B09 !important;
+        border-color: #60FD60 !important;
+        transform: translate(-1px, -1px) scale(1.025);
+        box-shadow: 0 6px 18px rgba(96, 253, 96, 0.22);
+    }
+
+    .btn:active,
+    .btn-soft:active,
+    .btn-ghost:active,
+    .sl-theme-switch:active,
+    .sl-menu-btn:active,
+    .sl-close-btn:active,
+    .sl-header-pill .sl-cta-pill:active,
+    .vg-site-trigger:active,
+    .vg-site-option:active,
+    .theme-toggle-btn:active,
+    .vg-quick-chip:active,
+    .filter-chip:active,
+    .tab-btn:active {
+        transform: translate(1px, 1px) scale(0.95);
+        box-shadow: none;
+    }
+
+    /* WikiGuard Search Bar & Input Focus Color-Fill + Expand */
+    input[type="search"],
+    .search-input,
+    .form-control[type="search"],
+    .vg-search-input {
+        background-image: linear-gradient(90deg, rgba(96, 253, 96, 0.14) 0%, rgba(96, 253, 96, 0.08) 100%);
+        background-repeat: no-repeat;
+        background-size: 0% 100%;
+        background-position: left center;
+        transition:
+            background-size 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+            width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.22s ease,
+            box-shadow 0.22s ease;
+    }
+
+    input[type="search"]:focus,
+    .search-input:focus,
+    .form-control[type="search"]:focus,
+    .vg-search-input:focus {
+        background-size: 100% 100%;
+        border-color: #60FD60;
+        box-shadow: 0 0 0 3px rgba(96, 253, 96, 0.18);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .btn,
+        .btn-soft,
+        .btn-ghost,
+        .pill,
+        .sl-theme-switch,
+        .sl-menu-btn,
+        .sl-close-btn,
+        .sl-header-pill .sl-cta-pill,
+        .vg-site-trigger,
+        .vg-site-option,
+        .theme-toggle-btn,
+        .vg-quick-chip,
+        .filter-chip,
+        .tab-btn,
+        input[type="search"],
+        .search-input {
+            transition: none !important;
+        }
+    }
+}
