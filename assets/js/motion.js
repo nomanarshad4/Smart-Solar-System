@@ -168,10 +168,106 @@
         });
     }
 
+    function initNeonSiteDropdown() {
+        const select = document.getElementById('globalSiteSelect');
+        if (!select || select.dataset.vgEnhanced === '1') return;
+        select.dataset.vgEnhanced = '1';
+
+        const parent = select.parentElement;
+        if (!parent) return;
+
+        select.classList.add('vg-native-select-hidden');
+
+        const wrap = document.createElement('div');
+        wrap.className = 'vg-site-dropdown';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'vg-site-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'vg-site-trigger-label';
+        trigger.appendChild(labelSpan);
+
+        const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chevron.setAttribute('class', 'vg-site-chevron');
+        chevron.setAttribute('width', '14');
+        chevron.setAttribute('height', '14');
+        chevron.setAttribute('viewBox', '0 0 24 24');
+        chevron.setAttribute('fill', 'none');
+        chevron.setAttribute('stroke', 'currentColor');
+        chevron.setAttribute('stroke-width', '2.2');
+        chevron.setAttribute('stroke-linecap', 'round');
+        chevron.setAttribute('stroke-linejoin', 'round');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        poly.setAttribute('points', '6 9 12 15 18 9');
+        chevron.appendChild(poly);
+        trigger.appendChild(chevron);
+
+        const menu = document.createElement('div');
+        menu.className = 'vg-site-menu';
+        menu.setAttribute('role', 'listbox');
+
+        wrap.appendChild(trigger);
+        wrap.appendChild(menu);
+        parent.appendChild(wrap);
+
+        function syncFromSelect() {
+            menu.innerHTML = '';
+            const opts = Array.from(select.options);
+            const selectedOpt = opts.find((o) => o.value === select.value) || opts[0];
+            labelSpan.textContent = selectedOpt ? selectedOpt.textContent : 'Select site';
+
+            opts.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'vg-site-option' + (opt.value === select.value ? ' is-selected' : '');
+                btn.setAttribute('role', 'option');
+                btn.setAttribute('aria-selected', opt.value === select.value ? 'true' : 'false');
+                btn.textContent = opt.textContent;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (select.value !== opt.value) {
+                        select.value = opt.value;
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    syncFromSelect();
+                    wrap.classList.remove('open');
+                    trigger.setAttribute('aria-expanded', 'false');
+                });
+                menu.appendChild(btn);
+            });
+        }
+
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = !wrap.classList.contains('open');
+            wrap.classList.toggle('open', willOpen);
+            trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!wrap.contains(e.target)) {
+                wrap.classList.remove('open');
+                trigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        select.addEventListener('change', syncFromSelect);
+
+        const optObserver = new MutationObserver(syncFromSelect);
+        optObserver.observe(select, { childList: true, subtree: true, attributes: true });
+
+        syncFromSelect();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         initDrawerCloseControls();
         initKprDrawerMotion();
         initKprTopNavMotion();
+        initNeonSiteDropdown();
         initScrollReveals();
     });
 })(window);
