@@ -152,13 +152,18 @@ body {
     z-index: 60;
     padding: 16px 24px 0;
     pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
 }
 
 .sl-header-pill {
     pointer-events: auto;
-    max-width: 1240px;
+    flex: 1 1 auto;
+    max-width: 1180px;
     height: 68px;
-    margin: 0 auto;
+    margin: 0;
     padding: 0 10px 0 14px;
     border-radius: 34px;
     background: var(--header-glass);
@@ -180,9 +185,8 @@ body {
 }
 
 .sl-menu-btn {
+    width: 40px;
     height: 40px;
-    padding: 0 14px;
-    gap: 8px;
     border-radius: var(--radius-pill);
     border: 1px solid rgba(253, 253, 248, 0.14);
     background: rgba(18, 48, 42, 0.7);
@@ -191,15 +195,7 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    white-space: nowrap;
     transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
-}
-
-.sl-menu-text {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    line-height: 1;
 }
 
 .sl-menu-btn:hover {
@@ -309,22 +305,28 @@ body {
     flex-shrink: 0;
 }
 
-/* Top-Bar Light / Dark Mode Toggle */
+/* Top-Bar Light / Dark Mode Toggle (compact pill to the right of navbar) */
 .sl-theme-switch {
-    height: 38px;
-    padding: 0 13px;
+    pointer-events: auto;
+    height: 36px;
+    padding: 0 11px;
     border-radius: var(--radius-pill);
-    background: rgba(18, 48, 42, 0.78);
+    background: rgba(18, 48, 42, 0.85);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border: 1px solid rgba(253, 253, 248, 0.16);
     color: #FDFDF8;
-    font-family: var(--font-sans);
-    font-size: 13px;
+    font-family: var(--font-mono);
+    font-size: 11px;
     font-weight: 600;
+    letter-spacing: 0.03em;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 

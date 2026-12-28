@@ -69,12 +69,11 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
         <div class="sl-header-pill">
             <div class="sl-header-left">
                 <button type="button" id="mobileMenuBtn" class="sl-menu-btn" aria-label="Open menu and site selector" aria-controls="appSidebar">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                         <line x1="4" y1="7" x2="20" y2="7"></line>
                         <line x1="4" y1="12" x2="20" y2="12"></line>
                         <line x1="4" y1="17" x2="20" y2="17"></line>
                     </svg>
-                    <span class="sl-menu-text mono">MENU</span>
                 </button>
                 <a href="index.php" class="sl-brand">
                     <span class="sl-brand-name">VoltGrid</span>
@@ -93,23 +92,6 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
             </nav>
 
             <div class="sl-header-right">
-                <button type="button" id="headerThemeToggleBtn" class="sl-theme-switch" title="Switch between Light and Dark mode" aria-label="Switch between Light and Dark mode">
-                    <svg class="sl-theme-icon sl-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="4"></circle>
-                        <line x1="12" y1="2" x2="12" y2="4"></line>
-                        <line x1="12" y1="20" x2="12" y2="22"></line>
-                        <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
-                        <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
-                        <line x1="2" y1="12" x2="4" y2="12"></line>
-                        <line x1="20" y1="12" x2="22" y2="12"></line>
-                        <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
-                        <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
-                    </svg>
-                    <svg class="sl-theme-icon sl-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <span id="headerThemeToggleText" class="sl-theme-text">Dark Mode</span>
-                </button>
                 <a href="report.php" class="sl-nav-link sl-report-pill">Report</a>
                 <a href="login.php" class="sl-cta-pill btn-interactive">
                     <span><?php echo $isSignedIn ? htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') . ' · Account' : 'Sign in'; ?></span>
@@ -117,6 +99,23 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
                 </a>
             </div>
         </div>
+        <button type="button" id="headerThemeToggleBtn" class="sl-theme-switch" title="Switch between Light and Dark mode" aria-label="Switch between Light and Dark mode">
+            <svg class="sl-theme-icon sl-icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <line x1="12" y1="2" x2="12" y2="4"></line>
+                <line x1="12" y1="20" x2="12" y2="22"></line>
+                <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+                <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+                <line x1="2" y1="12" x2="4" y2="12"></line>
+                <line x1="20" y1="12" x2="22" y2="12"></line>
+                <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
+                <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+            </svg>
+            <svg class="sl-theme-icon sl-icon-moon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="headerThemeToggleText" class="sl-theme-text">Dark Mode</span>
+        </button>
     </header>
 
     <div id="sidebarBackdrop" class="sidebar-backdrop no-print"></div>
