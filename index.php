@@ -89,7 +89,6 @@ render_page_start(
     <div class="card-header">
         <div>
             <h2 id="quickAppliancesHeading" class="card-title">Quick Appliance Controls</h2>
-            <p class="card-subtitle">Toggle everyday devices on or off and watch your home energy balance update instantly.</p>
         </div>
         <a href="appliances.php" class="btn btn-soft btn-sm">Manage All Appliances &rarr;</a>
     </div>
