@@ -25,7 +25,6 @@ render_page_start(
     <div class="card-header">
         <div>
             <h2 id="newRuleTitle" class="card-title">Create Smart Rule</h2>
-            <p class="card-subtitle">Pick an everyday automation rule to save electricity automatically.</p>
         </div>
         <button type="button" id="closeRuleFormBtn" class="btn btn-ghost btn-sm">Cancel</button>
     </div>
@@ -76,7 +75,6 @@ render_page_start(
     <div class="card-header">
         <div>
             <h2 class="card-title">Your Active Energy Rules</h2>
-            <p class="card-subtitle">Flip any switch to enable or pause automation rules for this site.</p>
         </div>
         <button type="button" id="openNewRuleBtn" class="btn btn-primary">+ Create Smart Rule</button>
     </div>

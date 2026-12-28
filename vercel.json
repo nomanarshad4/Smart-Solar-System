@@ -1,0 +1,18 @@
+{
+  "services": {
+    "voltgrid": {
+      "root": ".",
+      "framework": "container",
+      "entrypoint": "Dockerfile"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "voltgrid"
+      }
+    }
+  ]
+}

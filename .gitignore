@@ -1,12 +1,18 @@
 # ==============================================================================
-# VoltGrid — Git Ignore Rules
-# Keep secrets, build binaries, logs, and editor artifacts out of GitHub.
+# VoltGrid — Smart Solar System (.gitignore)
+# Keep environment secrets, credentials, logs, binaries, and IDE files private.
 # ==============================================================================
 
 # Environment secrets (NEVER commit real credentials or API keys)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Keys & certificates
+*.pem
+*.key
+*.p12
+*.crt
 
 # Application and server logs
 *.log
@@ -36,9 +42,9 @@ nbproject/
 *.swo
 *~
 
-# Temporary & cache files
+# Temporary, cache & local deployment metadata
 node_modules/
 tmp/
 cache/
 *.tmp
-
+.vercel/

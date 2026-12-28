@@ -1,0 +1,6 @@
+.git/
+*.pptx
+voltgrid_error.log
+render.yaml
+sql/
+README.md

@@ -68,7 +68,6 @@ render_page_start(
         <div class="card-header">
             <div>
                 <h2 class="card-title">24-Hour Solar vs. Home Usage</h2>
-                <p class="card-subtitle">Typical daily curve for your active site, with Pakistani Peak Hours (6 PM – 10 PM) shaded.</p>
             </div>
             <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                 <span class="pill pill-solar">Solar Panels</span>
@@ -86,7 +85,6 @@ render_page_start(
         <div class="card-header">
             <div>
                 <h2 class="card-title">Monthly Bill Estimator</h2>
-                <p class="card-subtitle">Estimated 30-day DISCO bill based on your appliances and local PKR rates.</p>
             </div>
         </div>
         <div class="card-body" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
@@ -131,7 +129,6 @@ render_page_start(
     <div class="card-header">
         <div>
             <h2 class="card-title">Outage &amp; Auto-Pause Event Log</h2>
-            <p class="card-subtitle">Search recorded outages, peak-hour pauses, and saved system snapshots.</p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
             <button type="button" id="anRefreshBtn" class="btn btn-soft btn-sm">Refresh</button>
@@ -312,8 +309,8 @@ render_page_end();
 
             const dark = document.documentElement.getAttribute('data-theme') === 'dark';
             const C = dark
-                ? { bg: '#0A1612', grid: 'rgba(253,253,248,0.10)', text: '#94A39C', solar: '#60FD60', solarFill: 'rgba(96,253,96,0.16)', usage: '#38BDF8', usageFill: 'rgba(56,189,248,0.14)', peak: 'rgba(236,177,89,0.14)' }
-                : { bg: '#FFFFFF', grid: 'rgba(5,11,9,0.10)', text: '#5F6F68', solar: '#0D7A3E', solarFill: 'rgba(13,122,62,0.14)', usage: '#0284C7', usageFill: 'rgba(2,132,199,0.12)', peak: 'rgba(184,121,24,0.12)' };
+                ? { bg: '#0E1710', grid: 'rgba(226,242,229,0.10)', text: '#8BA08F', solar: '#C4F52C', solarFill: 'rgba(196,245,44,0.18)', usage: '#6EE7B7', usageFill: 'rgba(110,231,183,0.14)', peak: 'rgba(251,191,36,0.14)' }
+                : { bg: '#F7FAF7', grid: 'rgba(20,38,24,0.09)', text: '#5F7262', solar: '#15803D', solarFill: 'rgba(21,128,61,0.16)', usage: '#0F766E', usageFill: 'rgba(15,118,110,0.12)', peak: 'rgba(217,119,6,0.12)' };
 
             const { solar, usage } = this.buildHourlySeries(preset);
             const maxY = Math.max(2, Math.ceil(Math.max(...solar, ...usage) * 1.15));
@@ -335,7 +332,7 @@ render_page_end();
             ctx.fillRect(px1, padT, px2 - px1, plotH);
 
             // Horizontal gridlines & Y labels
-            ctx.font = '500 11px "Inter", sans-serif';
+            ctx.font = '500 11px "IBM Plex Mono", monospace';
             ctx.fillStyle = C.text;
             ctx.strokeStyle = C.grid;
             ctx.lineWidth = 1;

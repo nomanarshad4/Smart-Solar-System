@@ -29,8 +29,8 @@ $generatedAt     = date('Y-m-d H:i:s');
     <title>VoltGrid — Solar Efficiency &amp; CO2 Audit Report</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css?v=kpr4">
 </head>
 <body>
 
@@ -40,9 +40,19 @@ $generatedAt     = date('Y-m-d H:i:s');
         <header class="page-header" style="padding-bottom:1rem;border-bottom:2px solid var(--border-strong);">
             <div>
                 <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.35rem;">
-                    <span class="brand-badge">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-                            <polyline points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"></polyline>
+                    <span class="vg-solar-logo" style="width:34px;height:34px;" aria-hidden="true">
+                        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g stroke="#C4F52C" stroke-width="1.75" stroke-linecap="round">
+                                <line x1="20" y1="5.2" x2="20" y2="8.2"/>
+                                <line x1="11.2" y1="8.8" x2="13.3" y2="10.9"/>
+                                <line x1="28.8" y1="8.8" x2="26.7" y2="10.9"/>
+                            </g>
+                            <path d="M13 18.8C13 14.934 16.134 11.8 20 11.8C23.866 11.8 27 14.934 27 18.8" fill="#C4F52C" fill-opacity="0.22" stroke="#C4F52C" stroke-width="1.75" stroke-linecap="round"/>
+                            <path d="M10.5 21.5H29.5L32.8 31.2C33.05 31.95 32.49 32.7 31.7 32.7H8.3C7.51 32.7 6.95 31.95 7.2 31.2L10.5 21.5Z" fill="#C4F52C" fill-opacity="0.16" stroke="#C4F52C" stroke-width="1.65" stroke-linejoin="round"/>
+                            <line x1="8.9" y1="27.1" x2="31.1" y2="27.1" stroke="#C4F52C" stroke-width="1.25" stroke-opacity="0.85"/>
+                            <line x1="16.3" y1="21.5" x2="14.7" y2="32.7" stroke="#C4F52C" stroke-width="1.25" stroke-opacity="0.85"/>
+                            <line x1="23.7" y1="21.5" x2="25.3" y2="32.7" stroke="#C4F52C" stroke-width="1.25" stroke-opacity="0.85"/>
+                            <path d="M21.2 14.2L16.8 20.6H20.1L18.9 25.8L23.4 19.2H20.2L21.2 14.2Z" fill="#FFFFFF" stroke="#0D160F" stroke-width="0.65" stroke-linejoin="round"/>
                         </svg>
                     </span>
                     <span class="pill pill-solar num"><?php echo htmlspecialchars($auditDocId, ENT_QUOTES, 'UTF-8'); ?></span>

@@ -321,18 +321,9 @@
                     this.presets = res.presets;
                 } else {
                     this.presets = [FALLBACK_PRESET];
-                    this.showNotice(
-                        'Database Setup Hint',
-                        (res && res.setup_hint) ? res.setup_hint : 'Import sql/schema.sql in phpMyAdmin to enable full MySQL persistence.'
-                    );
                 }
-            }).fail((xhr) => {
-                const body = xhr.responseJSON || {};
+            }).fail(() => {
                 this.presets = [FALLBACK_PRESET];
-                this.showNotice(
-                    'Running in Offline Demo Mode',
-                    (body.error || 'MySQL is currently unreachable.') + (body.setup_hint ? ' ' + body.setup_hint : '')
-                );
             }).always(() => {
                 this.populateSiteSelectors();
                 const savedId = this.getSavedSiteId();
@@ -739,7 +730,7 @@
                     : (res.engine_mode === 'LOCAL_SYNC' ? `Live Engine · ${ms} ms` : `PHP Engine · ${ms} ms`);
                 $engBadge
                     .removeClass('pill-solar pill-battery')
-                    .addClass(isCpp || res.engine_mode === 'LOCAL_SYNC' ? 'pill-solar' : 'pill-battery')
+                    .addClass('pill-solar')
                     .text(label);
             }
 
@@ -763,6 +754,70 @@
                 const todayEstPkr = Math.max(pkrSavedHr * 6.5, pkrSavedHr);
                 $('#homeTodaySavings').text(Math.round(todayEstPkr).toLocaleString());
                 $('#homeHourlySavings').text(`PKR ${pkrSavedHr.toFixed(0)}/hr saved right now`);
+            }
+
+            // 3b. Hero Stage Compact Live Power-Flow Diagram Sync
+            if ($('#heroFlowWidget').length) {
+                const fmtW = (w) => w >= 1000 ? (w / 1000).toFixed(2) + ' kW' : Math.round(w) + ' W';
+                const soc = Math.max(0, Math.min(100, Math.round(sent.battery_soc_pct)));
+
+                $('#heroNodeSolarVal').text((liveSolarW / 1000).toFixed(2) + ' kW');
+                $('#heroNodeSolarSub').text(Math.round(sent.cloud_cover_pct) + '% clouds');
+
+                $('#heroNodeHubVal').text((servedW / 1000).toFixed(2) + ' kW');
+                $('#heroNodeHubSub').text(sent.grid_available ? 'Grid Sync' : 'Backup');
+
+                $('#heroNodeBattVal').text(soc + '%');
+                $('#heroNodeBattBar').css({
+                    width: soc + '%',
+                    backgroundColor: soc <= (sent.reserve_floor_pct || 20) ? '#F87171' : (battFlowW > 1 ? '#C4F52C' : '#FBBF24')
+                });
+
+                $('#heroBoxGrid').toggleClass('is-outage', !sent.grid_available);
+                if (!sent.grid_available) {
+                    $('#heroNodeGridVal').text('Outage');
+                    $('#heroNodeGridSub').text('Isolated');
+                } else if (exportW > 1) {
+                    $('#heroNodeGridVal').text('Exp ' + (exportW / 1000).toFixed(2));
+                    $('#heroNodeGridSub').text('Net credit');
+                } else {
+                    $('#heroNodeGridVal').text((gridW / 1000).toFixed(2) + ' kW');
+                    $('#heroNodeGridSub').text(sent.is_peak_hour ? 'Peak TOU' : 'Off-peak');
+                }
+
+                $('#heroNodeHomeVal').text((servedW / 1000).toFixed(2) + ' kW');
+                $('#heroNodeHomeMeta').text(shedCnt > 0 ? `${activeCnt} on · ${shedCnt} paused` : `${activeCnt} running`);
+
+                const statusText = !sent.grid_available
+                    ? 'BACKUP MODE'
+                    : (sent.is_peak_hour ? 'PEAK PROTECTION' : 'GRID-CONNECTED');
+                $('#heroEngineMode')
+                    .text(statusText)
+                    .toggleClass('is-outage', !sent.grid_available);
+
+                // Animate SVG flow lines cleanly based on live direction
+                $('#heroLineSolar').toggleClass('is-idle', liveSolarW <= 1);
+                $('#heroLineGrid')
+                    .removeClass('is-outage is-idle is-reverse')
+                    .addClass(!sent.grid_available ? 'is-outage' : (exportW > 1 ? 'is-reverse' : (gridW <= 1 ? 'is-idle' : '')));
+                $('#heroLineBatt')
+                    .removeClass('is-idle is-reverse is-amber')
+                    .addClass(Math.abs(battFlowW) <= 1 ? 'is-idle' : (battFlowW < -1 ? 'is-reverse is-amber' : ''));
+                $('#heroLineHome')
+                    .removeClass('is-idle is-amber')
+                    .addClass(servedW <= 1 ? 'is-idle' : (shedW > 0 ? 'is-amber' : ''));
+
+                // Tier watt rows inside Home mini-node
+                const tSums = { 1: { w: 0, shed: 0 }, 2: { w: 0, shed: 0 }, 3: { w: 0, shed: 0 } };
+                apps.forEach((a) => {
+                    const t = [1, 2, 3].includes(Number(a.priority_tier)) ? Number(a.priority_tier) : 3;
+                    if (a.status === 'ACTIVE') tSums[t].w += Number(a.watts || 0);
+                    if (a.status === 'AUTO_SHED') tSums[t].shed += 1;
+                });
+                [1, 2, 3].forEach((t) => {
+                    $('#heroTier' + t + 'W').text(fmtW(tSums[t].w));
+                    $('.ss-tier-row.t' + t).toggleClass('is-shed', tSums[t].shed > 0);
+                });
             }
 
             // 4. Update Appliance Row Badges & Aggregate Tier Totals

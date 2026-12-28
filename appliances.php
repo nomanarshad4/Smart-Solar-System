@@ -26,7 +26,6 @@ render_page_start(
     <div class="card-header">
         <div>
             <h2 id="appFormTitle" class="card-title">Add New Appliance</h2>
-            <p class="card-subtitle">Tell VoltGrid how much power this device uses and how important it is during an outage.</p>
         </div>
         <button type="button" id="closeAppFormBtn" class="btn btn-ghost btn-sm">Cancel</button>
     </div>
@@ -120,7 +119,6 @@ render_page_start(
     <div class="card-header">
         <div>
             <h2 id="allAppliancesHeading" class="card-title">All Connected Appliances</h2>
-            <p class="card-subtitle">Every appliance name is shown in full so you can manage rooms and priorities effortlessly.</p>
         </div>
         <button type="button" id="openAddAppBtn" class="btn btn-primary">+ Add New Appliance</button>
     </div>

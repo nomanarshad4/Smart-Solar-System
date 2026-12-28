@@ -49,10 +49,14 @@ render_page_start(
         <span class="status-dot-ring" aria-hidden="true"></span>
         <div>
             <div id="plainStatusHeadline" class="status-banner-title">Simulator ready — adjust sliders or switches below.</div>
-            <div id="plainStatusDetail" class="status-banner-sub">Every outage or auto-pause event is automatically saved to Bills &amp; Analytics.</div>
         </div>
     </div>
-    <a href="analytics.php" class="btn btn-soft btn-sm">View Event Log &rarr;</a>
+    <a href="analytics.php" class="btn btn-spiral-cta btn-sm">
+        <span>View Event Log</span>
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+    </a>
 </section>
 
 <!-- SIMULATOR CONTROLS + LIVE POWER FLOW -->
@@ -62,7 +66,6 @@ render_page_start(
         <div class="card-header">
             <div>
                 <h2 class="card-title">Live Power Flow Simulation</h2>
-                <p class="card-subtitle">Watch power switch seamlessly between Solar Panels, Home Battery, and Grid Power.</p>
             </div>
         </div>
         <div class="flow-canvas-wrap">
@@ -75,7 +78,6 @@ render_page_start(
         <div class="card-header">
             <div>
                 <h2 class="card-title">Weather &amp; Grid Controls</h2>
-                <p class="card-subtitle">Drag sliders or toggle switches to stress-test your micro-grid.</p>
             </div>
         </div>
         <div class="card-body" style="display:flex;flex-direction:column;gap:0.95rem;">
@@ -140,7 +142,6 @@ render_page_start(
         <div class="card-header">
             <div>
                 <h2 class="card-title">Must Stay On</h2>
-                <p class="card-subtitle">Protected first during outages</p>
             </div>
             <span class="pill pill-solar">Tier 1</span>
         </div>
@@ -151,7 +152,6 @@ render_page_start(
         <div class="card-header">
             <div>
                 <h2 class="card-title">Important</h2>
-                <p class="card-subtitle">Kept on after Must Stay On loads</p>
             </div>
             <span class="pill pill-grid">Tier 2</span>
         </div>
@@ -162,7 +162,6 @@ render_page_start(
         <div class="card-header">
             <div>
                 <h2 class="card-title">Can Pause</h2>
-                <p class="card-subtitle">Auto-paused during Peak or Outage</p>
             </div>
             <span class="pill pill-battery">Tier 3</span>
         </div>
