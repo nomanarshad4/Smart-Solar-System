@@ -19,7 +19,6 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 
 $initialPresetId = isset($_GET['preset_id']) ? clamp_int($_GET['preset_id'], 0, 1000000, 0) : 0;
 $auditDocId      = 'VG-REPORT-' . date('Ymd-His');
-$generatedAt     = date('Y-m-d H:i:s');
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -30,7 +29,17 @@ $generatedAt     = date('Y-m-d H:i:s');
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=kpr4">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('voltgrid_theme');
+                if (saved === 'dark' || saved === 'light') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css?v=kpr11">
 </head>
 <body>
 
@@ -53,7 +62,6 @@ $generatedAt     = date('Y-m-d H:i:s');
                     <span class="pill pill-solar num"><?php echo htmlspecialchars($auditDocId, ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
                 <h1 class="page-title">VoltGrid Energy Efficiency &amp; CO2 Audit Report</h1>
-                <p class="page-subtitle">Generated on <?php echo htmlspecialchars($generatedAt, ENT_QUOTES, 'UTF-8'); ?> &middot; Solar Savings, Outage Backup &amp; Tariff Protection Summary</p>
             </div>
 
             <div class="page-header-actions no-print">
