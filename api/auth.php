@@ -95,7 +95,7 @@ if ($action === 'demo') {
     ], 200);
 }
 
-// 2b. Sign in with Google (verifies Google ID token via tokeninfo)
+// 2b. Sign in with Google (verifies Google ID token or OAuth2 access token)
 if ($action === 'google') {
     $googleClientId = trim((string) env('GOOGLE_CLIENT_ID', ''));
     if ($googleClientId === '') {
@@ -105,18 +105,52 @@ if ($action === 'google') {
         ], 503);
     }
 
-    $credential = trim((string) ($payload['credential'] ?? ''));
-    if ($credential === '') {
+    $credential  = trim((string) ($payload['credential'] ?? ''));
+    $accessToken = trim((string) ($payload['access_token'] ?? ''));
+    $info = null;
+
+    if ($credential !== '') {
+        $verifyUrl = 'https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($credential);
+        $ctx = stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]);
+        $raw = @file_get_contents($verifyUrl, false, $ctx);
+        $decoded = is_string($raw) ? json_decode($raw, true) : null;
+
+        if (!is_array($decoded) || ($decoded['aud'] ?? '') !== $googleClientId || (string) ($decoded['email_verified'] ?? '') !== 'true') {
+            json_response(['ok' => false, 'error' => 'Could not verify Google account token.'], 401);
+        }
+        $info = $decoded;
+    } elseif ($accessToken !== '') {
+        $tokenInfoUrl = 'https://oauth2.googleapis.com/tokeninfo?access_token=' . rawurlencode($accessToken);
+        $ctx = stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]);
+        $rawTokenInfo = @file_get_contents($tokenInfoUrl, false, $ctx);
+        $tokenInfo = is_string($rawTokenInfo) ? json_decode($rawTokenInfo, true) : null;
+
+        $tokenAud = (string) ($tokenInfo['aud'] ?? ($tokenInfo['azp'] ?? ''));
+        if (!is_array($tokenInfo) || $tokenAud !== $googleClientId) {
+            json_response(['ok' => false, 'error' => 'Could not verify Google access token.'], 401);
+        }
+
+        $userInfoCtx = stream_context_create([
+            'http' => [
+                'timeout'       => 8,
+                'ignore_errors' => true,
+                'header'        => "Authorization: Bearer " . $accessToken . "\r\n",
+            ],
+        ]);
+        $rawUserInfo = @file_get_contents('https://www.googleapis.com/oauth2/v3/userinfo', false, $userInfoCtx);
+        $userInfo = is_string($rawUserInfo) ? json_decode($rawUserInfo, true) : null;
+
+        $emailVerified = is_array($userInfo)
+            ? (($userInfo['email_verified'] ?? false) === true || (string) ($userInfo['email_verified'] ?? '') === 'true')
+            : ((string) ($tokenInfo['email_verified'] ?? '') === 'true');
+
+        if (!$emailVerified) {
+            json_response(['ok' => false, 'error' => 'Google account email is not verified.'], 401);
+        }
+
+        $info = is_array($userInfo) ? $userInfo : $tokenInfo;
+    } else {
         json_response(['ok' => false, 'error' => 'Missing Google credential token.'], 400);
-    }
-
-    $verifyUrl = 'https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($credential);
-    $ctx = stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]);
-    $raw = @file_get_contents($verifyUrl, false, $ctx);
-    $info = is_string($raw) ? json_decode($raw, true) : null;
-
-    if (!is_array($info) || ($info['aud'] ?? '') !== $googleClientId || ($info['email_verified'] ?? '') !== 'true') {
-        json_response(['ok' => false, 'error' => 'Could not verify Google account token.'], 401);
     }
 
     $gEmail = strtolower(sanitize_string($info['email'] ?? '', 150, ''));

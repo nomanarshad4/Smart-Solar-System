@@ -172,13 +172,9 @@ $googleClientId = trim((string) env('GOOGLE_CLIENT_ID', ''));
             $('#authSubmitBtn').text('Create Account');
         });
 
-        function handleGoogleCredential(response) {
-            if (!response || !response.credential) {
-                showAuthAlert('Google Sign-In Failed', 'No credential received from Google.', true);
-                return;
-            }
+        function submitGoogleAuth(payload) {
             $('#btnGoogleSignIn').prop('disabled', true);
-            sendAuth({ action: 'google', credential: response.credential })
+            sendAuth(payload)
                 .done((res) => {
                     showAuthAlert('Success', res.message || 'Signed in with Google!', false);
                     window.setTimeout(() => { window.location.href = 'index.php'; }, 350);
@@ -192,12 +188,37 @@ $googleClientId = trim((string) env('GOOGLE_CLIENT_ID', ''));
                 });
         }
 
+        function handleGoogleCredential(response) {
+            if (!response || !response.credential) {
+                showAuthAlert('Google Sign-In Failed', 'No credential received from Google.', true);
+                return;
+            }
+            submitGoogleAuth({ action: 'google', credential: response.credential });
+        }
+
+        let googleTokenClient = null;
+
         $('#btnGoogleSignIn').on('click', function () {
             if (!googleClientId) {
                 showAuthAlert('Google Sign-In Not Configured', 'Add GOOGLE_CLIENT_ID to your environment variables to enable Google Sign-In.', true);
                 return;
             }
-            if (window.google && window.google.accounts && window.google.accounts.id) {
+            if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+                if (!googleTokenClient) {
+                    googleTokenClient = window.google.accounts.oauth2.initTokenClient({
+                        client_id: googleClientId,
+                        scope: 'openid email profile',
+                        callback: (tokenResponse) => {
+                            if (tokenResponse && tokenResponse.access_token) {
+                                submitGoogleAuth({ action: 'google', access_token: tokenResponse.access_token });
+                            } else if (tokenResponse && tokenResponse.error && tokenResponse.error !== 'access_denied') {
+                                showAuthAlert('Google Sign-In Failed', 'Google sign-in could not be completed.', true);
+                            }
+                        }
+                    });
+                }
+                googleTokenClient.requestAccessToken({ prompt: 'select_account' });
+            } else if (window.google && window.google.accounts && window.google.accounts.id) {
                 window.google.accounts.id.initialize({
                     client_id: googleClientId,
                     callback: handleGoogleCredential
