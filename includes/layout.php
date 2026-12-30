@@ -135,7 +135,7 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
                     </span>
                 </button>
                 <a href="login.php" class="sl-cta-pill">
-                    <span><?php echo $isSignedIn ? htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') . ' · Account' : 'Get started'; ?></span>
+                    <span>Get started</span>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
