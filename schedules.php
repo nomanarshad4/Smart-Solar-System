@@ -1,13 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Smart Rules & Everyday Automation Schedules
- * File: /schedules.php
- * =============================================================================
- * Practical home-energy automation rules persisted in MySQL (`automation_rules`)
- * via /api/schedules.php (PDO + CSRF).
- * =============================================================================
- */
+// page for smart rules and schedules
 
 declare(strict_types=1);
 
@@ -234,4 +226,3 @@ render_page_end();
     $(function () { SchedulesPage.init(); });
 })(jQuery);
 </script>
-

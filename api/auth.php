@@ -1,20 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — User Authentication & 1-Click Demo Session API
- * File: /api/auth.php
- * =============================================================================
- * GET  /api/auth.php
- *      Returns current signed-in user session status.
- *
- * POST /api/auth.php (CSRF-protected)
- *      Actions:
- *        - "login"    : email + password verified with password_verify()
- *        - "register" : full_name + email + password hashed with password_hash()
- *        - "demo"     : 1-click "Continue as Demo User" for instant testing
- *        - "logout"   : clears active user session
- * =============================================================================
- */
+// api for login, signup, google login, and logout
 
 declare(strict_types=1);
 
@@ -44,7 +29,6 @@ $action = validate_enum(
     'login'
 );
 
-// 1. Sign Out
 if ($action === 'logout') {
     unset($_SESSION['voltgrid_user']);
     session_regenerate_id(true);
@@ -54,7 +38,6 @@ if ($action === 'logout') {
     ], 200);
 }
 
-// 2. 1-Click "Continue as Demo User" (works even if MySQL isn't seeded yet!)
 if ($action === 'demo') {
     $demoUser = [
         'id'               => 1,
@@ -81,7 +64,7 @@ if ($action === 'demo') {
                 ];
             }
         } catch (PDOException) {
-            // Fall back cleanly to built-in demo session object
+
         }
     }
 
@@ -95,7 +78,6 @@ if ($action === 'demo') {
     ], 200);
 }
 
-// 2b. Sign in with Google (verifies Google ID token or OAuth2 access token)
 if ($action === 'google') {
     $googleClientId = trim((string) env('GOOGLE_CLIENT_ID', ''));
     if ($googleClientId === '') {
@@ -196,7 +178,7 @@ if ($action === 'google') {
                 $googleUser['id'] = (int) $pdo->lastInsertId();
             }
         } catch (PDOException) {
-            // Fall back cleanly to verified Google session object
+
         }
     }
 
@@ -210,7 +192,6 @@ if ($action === 'google') {
     ], 200);
 }
 
-// 3. Login or Register (requires MySQL `users` table)
 $dbErr = null;
 $pdo   = try_get_db_connection($dbErr);
 if (!$pdo instanceof PDO) {
@@ -238,7 +219,6 @@ try {
             json_response(['ok' => false, 'error' => 'Password must be at least 6 characters long.'], 400);
         }
 
-        // Check for duplicate email
         $dup = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
         $dup->execute([':email' => $email]);
         if ($dup->fetchColumn() !== false) {
@@ -274,7 +254,6 @@ try {
         ], 201);
     }
 
-    // Action: login
     if ($pass === '') {
         json_response(['ok' => false, 'error' => 'Please enter your password.'], 400);
     }
@@ -288,7 +267,6 @@ try {
     $stmt->execute([':email' => $email]);
     $row = $stmt->fetch();
 
-    // Allow demo@voltgrid.pk with password "demo1234" cleanly as well as bcrypt verify
     $passwordMatches = false;
     if ($row) {
         $passwordMatches = password_verify($pass, (string) $row['password_hash'])
@@ -325,4 +303,3 @@ try {
     }
     handle_db_exception($e, 'auth_' . $action);
 }
-

@@ -1,21 +1,10 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — API Security, CSRF, JSON Response & Validation Helpers
- * =============================================================================
- * Included by every API endpoint to enforce consistent security headers,
- * session-based CSRF protection, safe JSON parsing, and strict input clamping.
- * =============================================================================
- */
+// helper functions for sessions, json, and safety checks
 
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/config/env.php';
 
-/**
- * Prevents raw PHP warnings or notices from corrupting JSON API responses.
- * Details are still logged server-side for debugging.
- */
 function configure_api_error_handling(): void
 {
     ini_set('display_errors', '0');
@@ -23,9 +12,6 @@ function configure_api_error_handling(): void
     error_reporting(E_ALL);
 }
 
-/**
- * Logs an internal error message without ever leaking internals to clients.
- */
 function log_internal_error(string $context, Throwable|string $error): void
 {
     $message = $error instanceof Throwable
@@ -35,18 +21,11 @@ function log_internal_error(string $context, Throwable|string $error): void
     $logEntry = sprintf("[%s] [VoltGrid:%s] %s\n", date('Y-m-d H:i:s'), $context, $message);
     $logFile  = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'voltgrid_error.log';
 
-    // Prefer dedicated git-ignored project log; fall back to PHP's system log
     if (@error_log($logEntry, 3, $logFile) === false) {
         error_log($logEntry);
     }
 }
 
-/**
- * Sends a strict JSON response with security headers and terminates execution.
- *
- * @param array<string, mixed> $data       Associative payload to encode.
- * @param int                  $statusCode HTTP status code (e.g., 200, 400, 403, 500).
- */
 function json_response(array $data, int $statusCode = 200): void
 {
     if (!headers_sent()) {
@@ -70,14 +49,6 @@ function json_response(array $data, int $statusCode = 200): void
     exit;
 }
 
-/**
- * Starts a hardened PHP session if one is not already active.
- *
- * Viva Note:
- * - httponly: blocks JavaScript (document.cookie) from stealing session IDs.
- * - samesite=Lax: adds defense-in-depth against cross-site request forgery.
- * - use_strict_mode: rejects uninitialized session IDs supplied by attackers.
- */
 function init_secure_session(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -103,9 +74,6 @@ function init_secure_session(): void
     session_start();
 }
 
-/**
- * Generates (if absent) and returns the current session's 256-bit CSRF token.
- */
 function get_csrf_token(): string
 {
     init_secure_session();
@@ -121,10 +89,6 @@ function get_csrf_token(): string
     return $_SESSION['csrf_token'];
 }
 
-/**
- * Verifies a client-supplied CSRF token against the session token using
- * constant-time comparison (`hash_equals`) to mitigate timing side-channels.
- */
 function verify_csrf_token(?string $submittedToken): bool
 {
     init_secure_session();
@@ -141,12 +105,6 @@ function verify_csrf_token(?string $submittedToken): bool
     return hash_equals($_SESSION['csrf_token'], $submittedToken);
 }
 
-/**
- * Extracts a CSRF token from either the `X-CSRF-Token` HTTP header or a parsed
- * request payload, and aborts with HTTP 403 if invalid.
- *
- * @param array<string, mixed> $payload Optional parsed JSON/POST body.
- */
 function require_csrf_token(array $payload = []): void
 {
     $headerToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
@@ -164,11 +122,6 @@ function require_csrf_token(array $payload = []): void
     }
 }
 
-/**
- * Enforces allowed HTTP method(s) for an API endpoint.
- *
- * @param string|array<int, string> $allowedMethods e.g. 'GET' or ['GET', 'POST'].
- */
 function require_method(string|array $allowedMethods): void
 {
     $allowed = array_map('strtoupper', is_array($allowedMethods) ? $allowedMethods : [$allowedMethods]);
@@ -185,12 +138,6 @@ function require_method(string|array $allowedMethods): void
     }
 }
 
-/**
- * Safely reads and decodes a JSON request body with a hard payload size cap.
- * Never throws uncaught exceptions on malformed client input.
- *
- * @return array<string, mixed>
- */
 function read_json_body(int $maxBytes = 65536): array
 {
     $raw = file_get_contents('php://input', false, null, 0, $maxBytes + 1);
@@ -224,13 +171,6 @@ function read_json_body(int $maxBytes = 65536): array
     return $decoded;
 }
 
-// =============================================================================
-// Input Validation & Clamping Helpers
-// =============================================================================
-
-/**
- * Validates and clamps an integer to [$min, $max], returning $default if invalid.
- */
 function clamp_int(mixed $value, int $min, int $max, int $default): int
 {
     if (is_bool($value) || (!is_int($value) && !is_numeric($value))) {
@@ -247,9 +187,6 @@ function clamp_int(mixed $value, int $min, int $max, int $default): int
     return $intVal;
 }
 
-/**
- * Validates and clamps a finite float to [$min, $max], returning $default if invalid.
- */
 function clamp_float(mixed $value, float $min, float $max, float $default): float
 {
     if (is_bool($value) || (!is_float($value) && !is_int($value) && !is_numeric($value))) {
@@ -270,9 +207,6 @@ function clamp_float(mixed $value, float $min, float $max, float $default): floa
     return $floatVal;
 }
 
-/**
- * Normalizes flexible boolean values (true/false, 1/0, "true"/"false").
- */
 function validate_bool(mixed $value, bool $default = false): bool
 {
     if (is_bool($value)) {
@@ -288,9 +222,6 @@ function validate_bool(mixed $value, bool $default = false): bool
     return $default;
 }
 
-/**
- * Trims, strips control characters, and truncates a string safely for storage/display.
- */
 function sanitize_string(mixed $value, int $maxLength = 120, string $default = ''): string
 {
     if (!is_scalar($value)) {
@@ -298,7 +229,7 @@ function sanitize_string(mixed $value, int $maxLength = 120, string $default = '
     }
 
     $str = trim((string) $value);
-    // Remove ASCII control chars except normal space
+
     $str = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $str) ?? '';
     $str = trim($str);
 
@@ -311,11 +242,6 @@ function sanitize_string(mixed $value, int $maxLength = 120, string $default = '
         : substr($str, 0, $maxLength);
 }
 
-/**
- * Validates a value against a strict allowlist of strings.
- *
- * @param array<int, string> $allowed
- */
 function validate_enum(mixed $value, array $allowed, string $default): string
 {
     if (!is_string($value)) {
@@ -325,5 +251,4 @@ function validate_enum(mixed $value, array $allowed, string $default): string
     return in_array($value, $allowed, true) ? $value : $default;
 }
 
-// Enable safe API error behavior immediately whenever security.php is loaded
 configure_api_error_handling();

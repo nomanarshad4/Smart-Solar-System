@@ -1,20 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Site Presets API Endpoint
- * =============================================================================
- * GET /api/presets.php
- * Optional query filters:
- *   - ?id=<int>      Fetch a single preset by numeric ID
- *   - ?slug=<string> Fetch a single preset by slug
- *
- * Returns all `site_presets` along with their `appliances` (sorted by priority
- * tier 1 -> 2 -> 3) and `tariff_rules` (Pakistani Peak/Off-Peak PKR/kWh).
- *
- * If MySQL is unreachable or unseeded, returns a structured JSON error with a
- * clear setup hint instead of a PHP fatal error.
- * =============================================================================
- */
+// api to load house, lab, or clinic presets
 
 declare(strict_types=1);
 
@@ -23,9 +8,6 @@ require_once __DIR__ . '/db.php';
 
 require_method('GET');
 
-/**
- * Checks whether a compiled C++17 optimizer binary is present in /engine.
- */
 function detect_cpp_binary(): bool
 {
     $engineDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'engine';
@@ -52,9 +34,6 @@ function detect_cpp_binary(): bool
     return PHP_OS_FAMILY === 'Windows' ? is_readable($defaultBin) : is_executable($defaultBin);
 }
 
-/**
- * Maps numeric priority tier (1..3) to a human-readable badge label.
- */
 function priority_tier_label(int $tier): string
 {
     return match ($tier) {
@@ -64,7 +43,6 @@ function priority_tier_label(int $tier): string
     };
 }
 
-// 1. Connect to MySQL safely without fatal errors
 $dbErr = null;
 $pdo   = try_get_db_connection($dbErr);
 
@@ -78,12 +56,11 @@ if (!$pdo instanceof PDO) {
     ], 503);
 }
 
-// Optional query filters (strictly sanitized)
 $filterId   = isset($_GET['id']) ? clamp_int($_GET['id'], 1, 1000000, 0) : 0;
 $filterSlug = isset($_GET['slug']) ? sanitize_string($_GET['slug'], 64, '') : '';
 
 try {
-    // 2. Fetch site presets using native prepared statements
+
     if ($filterId > 0) {
         $presetStmt = $pdo->prepare(
             'SELECT id, slug, name, category, description,
@@ -131,11 +108,9 @@ try {
         ], $isFiltered ? 404 : 503);
     }
 
-    // Build IN (...) placeholder list for matched preset IDs
     $presetIds    = array_map(static fn(array $row): int => (int) $row['id'], $presetRows);
     $placeholders = implode(',', array_fill(0, count($presetIds), '?'));
 
-    // 3. Fetch appliances grouped by preset_id (sorted by priority tier 1 -> 2 -> 3)
     $hasRoomCol = false;
     try {
         $colCheck = $pdo->query("SHOW COLUMNS FROM appliances LIKE 'room'");
@@ -168,17 +143,16 @@ try {
             'room'          => (string) ($row['room'] ?: 'General'),
             'category'      => (string) $row['category'],
             'wattage_w'     => $watts,
-            'watts'         => $watts, // Direct alias for optimizer.cpp / balance.php
+            'watts'         => $watts,
             'priority_tier' => $tier,
             'tier_label'    => priority_tier_label($tier),
             'is_deferrable' => ((int) $row['is_deferrable']) === 1,
             'default_on'    => $defaultOn,
-            'user_enabled'  => $defaultOn, // Direct alias for optimizer.cpp / balance.php
+            'user_enabled'  => $defaultOn,
             'notes'         => $row['notes'] !== null ? (string) $row['notes'] : '',
         ];
     }
 
-    // 3b. Fetch automation_rules if table exists (graceful if pre-migration DB)
     $rulesByPreset = [];
     try {
         $ruleStmt = $pdo->prepare(
@@ -207,7 +181,6 @@ try {
         $rulesByPreset = [];
     }
 
-    // 4. Fetch Pakistani TOU tariff rules grouped by preset_id
     $tariffStmt = $pdo->prepare(
         "SELECT id, preset_id, tariff_code, provider_name, period_type,
                 start_hour, end_hour, rate_pkr_per_kwh, export_credit_pkr_per_kwh,
@@ -235,7 +208,6 @@ try {
         ];
     }
 
-    // 5. Assemble clean, frontend-ready response payload
     $presets = [];
     foreach ($presetRows as $row) {
         $pid       = (int) $row['id'];
@@ -243,7 +215,6 @@ try {
         $batteryWh = (int) $row['battery_capacity_wh'];
         $rules     = $tariffsByPreset[$pid] ?? [];
 
-        // Extract convenient flat Peak/Off-Peak summary for simulator controls
         $peakRate      = 55.50;
         $offpeakRate   = 43.20;
         $exportCredit  = 22.00;

@@ -1,19 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Home Overview Dashboard (SolarSphere Alpine Eco-Glass Theme)
- * File: /index.php
- * =============================================================================
- * Features:
- *   - SolarSphere-inspired architectural hero stage with misty alpine valley
- *     isometric artwork, monumental SOLAR backdrop typography, lime-green CTA,
- *     and frosted-glass eco impact & community cards
- *   - Plain-English live energy status banner
- *   - 4 uncluttered summary cards (Solar, Usage, Battery Backup, Today's Savings)
- *   - Crisp responsive Power Flow visual (Solar Panels, Home Battery, Grid, Home)
- *   - Quick-toggle list of top active appliances with full readable names
- * =============================================================================
- */
+// main home page with live solar and power info
 
 declare(strict_types=1);
 

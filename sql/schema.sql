@@ -1,16 +1,10 @@
--- =============================================================================
--- VoltGrid: Smart Solar Home Energy & Load-Shedding Balancer
--- Database Schema & Realistic Pakistani Seed Data
--- Compatible with MySQL 8.0+ and MariaDB 10.4+ (XAMPP / WAMP)
--- =============================================================================
-
+-- creates the mysql tables and adds starter data
 CREATE DATABASE IF NOT EXISTS `voltgrid`
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
 USE `voltgrid`;
 
--- Drop tables in reverse foreign-key order so re-importing is clean & repeatable
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `telemetry_logs`;
 DROP TABLE IF EXISTS `automation_rules`;
@@ -20,11 +14,6 @@ DROP TABLE IF EXISTS `users`;
 DROP TABLE IF EXISTS `site_presets`;
 SET FOREIGN_KEY_CHECKS = 1;
 
--- =============================================================================
--- 1. site_presets
--- Stores hardware specs (Solar Panels, Inverter, Home Battery, Grid Limit)
--- for each pre-configured deployment site.
--- =============================================================================
 CREATE TABLE `site_presets` (
     `id`                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `slug`                VARCHAR(64)  NOT NULL,
@@ -45,10 +34,6 @@ CREATE TABLE `site_presets` (
     CONSTRAINT `chk_min_reserve_soc` CHECK (`min_reserve_soc` BETWEEN 5 AND 80)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 2. users
--- Stores registered user accounts (PHP password_hash) and the built-in Demo User.
--- =============================================================================
 CREATE TABLE `users` (
     `id`               INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `full_name`        VARCHAR(100) NOT NULL,
@@ -65,13 +50,6 @@ CREATE TABLE `users` (
         ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 3. appliances
--- Lists individual appliances per site with room and friendly priority tiers:
---   priority_tier = 1 -> Must Stay On (Critical)
---   priority_tier = 2 -> Important    (Essential)
---   priority_tier = 3 -> Can Pause    (Non-Essential / Deferrable)
--- =============================================================================
 CREATE TABLE `appliances` (
     `id`            INT UNSIGNED     NOT NULL AUTO_INCREMENT,
     `preset_id`     INT UNSIGNED     NOT NULL,
@@ -93,11 +71,6 @@ CREATE TABLE `appliances` (
     CONSTRAINT `chk_wattage_positive` CHECK (`wattage_w` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 4. tariff_rules
--- Pakistani DISCO (IESCO / LESCO / K-Electric) Time-of-Use (TOU) rates in PKR/kWh.
--- Standard Pakistani Peak Window: 18:00 - 22:00 (6 PM to 10 PM).
--- =============================================================================
 CREATE TABLE `tariff_rules` (
     `id`                        INT UNSIGNED     NOT NULL AUTO_INCREMENT,
     `preset_id`                 INT UNSIGNED     NOT NULL,
@@ -119,10 +92,6 @@ CREATE TABLE `tariff_rules` (
     CONSTRAINT `chk_rate_non_negative` CHECK (`rate_pkr_per_kwh` >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 5. automation_rules
--- Stores user-friendly smart energy schedules & protection rules per site.
--- =============================================================================
 CREATE TABLE `automation_rules` (
     `id`                INT UNSIGNED     NOT NULL AUTO_INCREMENT,
     `preset_id`         INT UNSIGNED     NOT NULL,
@@ -142,10 +111,6 @@ CREATE TABLE `automation_rules` (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 6. telemetry_logs
--- Records outage, auto-pause, and snapshot telemetry runs for analytics & reports.
--- =============================================================================
 CREATE TABLE `telemetry_logs` (
     `id`                   BIGINT UNSIGNED  NOT NULL AUTO_INCREMENT,
     `preset_id`            INT UNSIGNED     DEFAULT NULL,
@@ -175,10 +140,6 @@ CREATE TABLE `telemetry_logs` (
         ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT `chk_sim_hour` CHECK (`simulated_hour` BETWEEN 0 AND 23)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- =============================================================================
--- SEED DATA: 3 Realistic Pakistani Sites
--- =============================================================================
 
 INSERT INTO `site_presets`
     (`id`, `slug`, `name`, `category`, `description`,
@@ -210,20 +171,10 @@ VALUES
         10000, 10000, 15360, 85, 30, 8000
     );
 
--- =============================================================================
--- SEED DATA: Built-in Demo User Account (demo@voltgrid.pk / demo1234)
--- =============================================================================
-
 INSERT INTO `users` (`id`, `full_name`, `email`, `password_hash`, `role`, `active_preset_id`)
 VALUES
     (1, 'Demo Homeowner', 'demo@voltgrid.pk', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'demo', 1);
 
--- =============================================================================
--- SEED DATA: Appliances with Rooms & Friendly Priority Tiers
--- 1 = Must Stay On | 2 = Important | 3 = Can Pause
--- =============================================================================
-
--- Preset 1: Residential Solar Home
 INSERT INTO `appliances`
     (`preset_id`, `name`, `room`, `category`, `wattage_w`, `priority_tier`, `is_deferrable`, `default_on`, `notes`)
 VALUES
@@ -238,7 +189,6 @@ VALUES
     (1, 'Electric Steam Iron',              'Laundry Room', 'Laundry',     1000, 3, 1, 0, 'Easy to shift to sunny hours'),
     (1, 'Automatic Washing Machine',        'Laundry Room', 'Laundry',     500,  3, 1, 0, 'Best scheduled off-peak');
 
--- Preset 2: University Computer Lab
 INSERT INTO `appliances`
     (`preset_id`, `name`, `room`, `category`, `wattage_w`, `priority_tier`, `is_deferrable`, `default_on`, `notes`)
 VALUES
@@ -253,7 +203,6 @@ VALUES
     (2, '2 Split Inverter ACs (2-Ton)',     'Main Lab',     'Cooling',     3600, 3, 1, 1, 'Largest thermal load in the lab'),
     (2, 'Water Dispenser & Kettle',         'Pantry',       'Utility',     1200, 3, 1, 0, 'Faculty and student pantry');
 
--- Preset 3: Small Medical Clinic
 INSERT INTO `appliances`
     (`preset_id`, `name`, `room`, `category`, `wattage_w`, `priority_tier`, `is_deferrable`, `default_on`, `notes`)
 VALUES
@@ -269,10 +218,6 @@ VALUES
     (3, 'Reception TV & Queue Display',     'Waiting Room', 'Display',     160,  3, 1, 1, 'Waiting area screen'),
     (3, 'Electric Instant Water Heater',    'Washroom',     'Utility',     1500, 3, 1, 0, 'Hot water geyser');
 
--- =============================================================================
--- SEED DATA: Pakistani Time-of-Use (TOU) Tariff Rules (PKR / kWh)
--- =============================================================================
-
 INSERT INTO `tariff_rules`
     (`preset_id`, `tariff_code`, `provider_name`, `period_type`,
      `start_hour`, `end_hour`, `rate_pkr_per_kwh`, `export_credit_pkr_per_kwh`, `effective_season`)
@@ -284,32 +229,22 @@ VALUES
     (3, 'A-2b-TOU', 'K-Electric / DISCO Commercial TOU','peak',     18, 22, 60.00, 22.00, 'all'),
     (3, 'A-2b-TOU', 'K-Electric / DISCO Commercial TOU','off_peak', 22, 18, 47.50, 22.00, 'all');
 
--- =============================================================================
--- SEED DATA: Everyday Smart Rules & Schedules (automation_rules)
--- =============================================================================
-
 INSERT INTO `automation_rules`
     (`preset_id`, `name`, `rule_type`, `trigger_condition`, `threshold_value`, `start_hour`, `end_hour`, `is_enabled`)
 VALUES
-    -- Residential Solar Home
+
     (1, 'Auto-pause Can-Pause appliances during Peak Hours (6 PM – 10 PM)', 'peak_pause',      'When Peak Tariff is active (18:00 - 22:00)', 0.00,  18, 22, 1),
     (1, 'Protect Battery: never drain below 20%',                            'battery_reserve', 'When Home Battery drops to 20% charge',      20.00, NULL, NULL, 1),
     (1, 'Alert me when solar output drops below 1.5 kW',                     'solar_alert',     'When Solar Panels drop below 1.50 kW',       1.50,  9,  16, 1),
     (1, 'Pre-cool Living Room AC using free midday solar',                   'custom_schedule', 'Daily sunny solar window (12:00 - 15:00)',   NULL,  12, 15, 0),
 
-    -- University Computer Lab
     (2, 'Auto-pause Split ACs & Row B PCs during Peak Hours (6 PM – 10 PM)', 'peak_pause',      'When Institutional Peak Tariff is active',   0.00,  18, 22, 1),
     (2, 'Protect Lab Battery: reserve 25% for Server Rack & Network',        'battery_reserve', 'When Battery Bank drops to 25% charge',      25.00, NULL, NULL, 1),
     (2, 'Alert lab admin when solar drops below 4.0 kW during classes',      'solar_alert',     'When Solar Array drops below 4.00 kW',       4.00,  8,  16, 1),
 
-    -- Small Medical Clinic
     (3, 'Auto-pause Waiting Room AC during Peak Hours (6 PM – 10 PM)',       'peak_pause',      'When Commercial Peak Tariff is active',      0.00,  18, 22, 1),
     (3, 'Protect Clinic Battery: keep 30% minimum for Vaccine Cold-Chain',   'battery_reserve', 'When Clinic Battery drops to 30% charge',    30.00, NULL, NULL, 1),
     (3, 'Alert clinic staff when solar drops below 2.5 kW',                  'solar_alert',     'When Solar Panels drop below 2.50 kW',       2.50,  9,  17, 1);
-
--- =============================================================================
--- SEED DATA: Baseline Telemetry Logs (1 realistic event per site)
--- =============================================================================
 
 INSERT INTO `telemetry_logs`
     (`preset_id`, `simulated_hour`, `grid_available`, `solar_generation_w`,

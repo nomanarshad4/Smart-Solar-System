@@ -1,20 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Lightweight Health Check Endpoint (Render / Docker)
- * =============================================================================
- * GET /api/health.php
- *
- * Returns HTTP 200 OK with non-sensitive runtime status:
- *   {
- *     "status": "ok",
- *     "engine": "cpp_native" | "php_fallback",
- *     "db": "connected" | "offline"
- *   }
- *
- * Never exposes credentials, hostnames, stack traces, or raw SQL errors.
- * =============================================================================
- */
+// quick check to see if the database and engine work
 
 declare(strict_types=1);
 
@@ -23,9 +8,6 @@ require_once __DIR__ . '/db.php';
 
 require_method(['GET', 'HEAD']);
 
-/**
- * Checks whether the native C++17 optimizer binary is present and runnable.
- */
 function voltgrid_detect_engine(): string
 {
     $engineDir  = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'engine';
@@ -57,9 +39,6 @@ function voltgrid_detect_engine(): string
     return 'php_fallback';
 }
 
-/**
- * Performs a lightweight, non-fatal database connectivity check.
- */
 function voltgrid_detect_db(): string
 {
     $dbErr = null;
@@ -82,4 +61,3 @@ json_response([
     'engine' => voltgrid_detect_engine(),
     'db'     => voltgrid_detect_db(),
 ], 200);
-

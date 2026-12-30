@@ -1,16 +1,4 @@
-/**
- * =============================================================================
- * VoltGrid — SolarSphere Atmospheric Alpine Mist & Sunlit Motes Canvas
- * File: /assets/js/solar_bg.js
- * =============================================================================
- * Renders a serene, organic atmospheric overlay over the misty alpine valley
- * backdrop:
- *   - Slow drifting translucent mountain fog & cloud ribbons
- *   - Gentle floating sunlit lime/ivory pollen & ambient light motes
- *   - Soft upper-sky diffused solar bloom
- *   - Automatic Light / Dark theme sync & prefers-reduced-motion support
- * =============================================================================
- */
+// draws the background floating dots animation
 (function () {
     'use strict';
 
@@ -76,7 +64,6 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
 
-        // 1. Soft upper-horizon solar atmospheric bloom
         const bloom = ctx.createRadialGradient(
             width * 0.52, height * 0.08, 0,
             width * 0.52, height * 0.08, Math.max(width, height) * 0.65
@@ -93,7 +80,6 @@
         ctx.fillStyle = bloom;
         ctx.fillRect(0, 0, width, height);
 
-        // 2. Slow drifting alpine mist ribbons
         for (let i = 0; i < mistClouds.length; i++) {
             const c = mistClouds[i];
             const driftX = prefersReducedMotion ? 0 : ((elapsed * c.speed) % (width + c.rx * 2));
@@ -118,7 +104,6 @@
             ctx.restore();
         }
 
-        // 3. Gentle sunlit floating motes
         for (let i = 0; i < motes.length; i++) {
             const m = motes[i];
             const mx = ((m.x + (prefersReducedMotion ? 0 : elapsed * m.vx)) % width + width) % width;

@@ -1,15 +1,4 @@
-/* =============================================================================
- * VoltGrid — SolarSphere Alpine Eco-Glass Design System
- * File: /assets/css/style.css
- * =============================================================================
- * Aesthetic:
- *   - Misty alpine daylight sky & deep evergreen mountain valley backdrop
- *   - Frosted alabaster glassmorphism with crisp specular white hairlines
- *   - Electric solar chartreuse-lime (#C4F52C) CTAs + glossy obsidian pills
- *   - KPRverse typography: Archivo (heavy tight grotesque) + IBM Plex Mono
- *   - Full Light Mode (default, matching reference) & Twilight Dark Mode
- * ============================================================================= */
-
+/* all the styles and colors for the website */
 :root {
     --accent-lime: #C4F52C;
     --accent-lime-hover: #D2FA52;
@@ -29,9 +18,6 @@
     --radius-pill: 9999px;
 }
 
-/* -----------------------------------------------------------------------------
- * Light Theme (Default — SolarSphere Misty Alpine Daylight Glass)
- * ----------------------------------------------------------------------------- */
 :root,
 [data-theme="light"] {
     --accent-loud: #15803D;
@@ -79,9 +65,6 @@
     --shadow-lg: 0 24px 64px rgba(17, 32, 20, 0.16);
 }
 
-/* -----------------------------------------------------------------------------
- * Dark Theme (SolarSphere Twilight Pine Forest & Luminous Lime Glass)
- * ----------------------------------------------------------------------------- */
 [data-theme="dark"] {
     --accent-loud: #C4F52C;
     --accent-loud-ink: #101711;
@@ -128,9 +111,6 @@
     --shadow-lg: 0 28px 68px rgba(0, 0, 0, 0.62);
 }
 
-/* -----------------------------------------------------------------------------
- * Base & Typography
- * ----------------------------------------------------------------------------- */
 *,
 *::before,
 *::after {
@@ -178,9 +158,6 @@ h1, h2, h3, h4 {
     display: none !important;
 }
 
-/* -----------------------------------------------------------------------------
- * Ambient SolarSphere Alpine Valley Background Stage
- * ----------------------------------------------------------------------------- */
 .solar-bg-stage {
     position: fixed;
     inset: 0;
@@ -235,9 +212,6 @@ h1, h2, h3, h4 {
     height: 100%;
 }
 
-/* -----------------------------------------------------------------------------
- * SolarSphere Floating Frosted-Glass Pill Navbar
- * ----------------------------------------------------------------------------- */
 .sl-header-wrap {
     position: fixed;
     top: 0;
@@ -305,7 +279,6 @@ h1, h2, h3, h4 {
     opacity: 0.92;
 }
 
-/* Bespoke VoltGrid Smart Solar System Emblem */
 .vg-solar-logo {
     width: 40px;
     height: 40px;
@@ -408,7 +381,6 @@ h1, h2, h3, h4 {
     flex-shrink: 0;
 }
 
-/* SpiralLabs-Style Sliding Capsule Mood / Theme Switch */
 .sl-mood-switch {
     position: relative;
     width: 72px;
@@ -459,7 +431,6 @@ h1, h2, h3, h4 {
     display: none;
 }
 
-/* SpiralLabs-Style "Get in touch" CTA Pill ("Get started") */
 .sl-header-pill .sl-cta-pill {
     position: relative;
     overflow: hidden;
@@ -517,9 +488,6 @@ h1, h2, h3, h4 {
     transform: translateY(0) scale(0.98);
 }
 
-/* -----------------------------------------------------------------------------
- * SolarSphere Architectural Hero Stage (index.php)
- * ----------------------------------------------------------------------------- */
 .ss-hero-stage {
     position: relative;
     width: 100%;
@@ -565,7 +533,6 @@ h1, h2, h3, h4 {
     100% { scale: 1.065; }
 }
 
-/* Monumental VOLTGRID Typography Floating Behind the Misty Mountain Peaks */
 .ss-hero-watermark {
     position: absolute;
     top: 3.5%;
@@ -596,7 +563,6 @@ h1, h2, h3, h4 {
     will-change: transform;
 }
 
-/* Soft Horizontal Mist Ribbon Feathering the Lower Edge of SOLAR into the Peaks */
 .ss-hero-mist-veil {
     position: absolute;
     top: 18%;
@@ -629,7 +595,6 @@ h1, h2, h3, h4 {
     100% { transform: translateX(2.5%);  opacity: 0.96; }
 }
 
-/* Subtle Forest Contrast Vignette for Crisp White Hero Copy */
 .ss-hero-vignette {
     position: absolute;
     inset: 0;
@@ -690,7 +655,6 @@ h1, h2, h3, h4 {
     margin-top: 4px;
 }
 
-/* Signature Electric Chartreuse-Lime Hero CTA Pill */
 .ss-lime-cta {
     display: inline-flex;
     align-items: center;
@@ -756,7 +720,6 @@ h1, h2, h3, h4 {
     transform: translateY(-2px);
 }
 
-/* Bottom-Right Compact Live Energy Flow Mini-Diagram inside Hero */
 .ss-hero-right {
     display: flex;
     flex-direction: column;
@@ -1047,9 +1010,6 @@ h1, h2, h3, h4 {
     background: rgba(248, 113, 113, 0.14);
 }
 
-/* -----------------------------------------------------------------------------
- * Frosted Alpine Glass Slide-Over Drawer (#appSidebar)
- * ----------------------------------------------------------------------------- */
 .sidebar-backdrop {
     position: fixed;
     inset: 0;
@@ -1231,7 +1191,6 @@ h1, h2, h3, h4 {
     position: relative;
 }
 
-/* Custom Site Dropdown (SolarSphere Glass Style) */
 .vg-native-select-hidden {
     position: absolute !important;
     width: 1px !important;
@@ -1343,7 +1302,6 @@ h1, h2, h3, h4 {
     font-weight: 700;
 }
 
-/* Theme Toggle inside Drawer */
 .theme-toggle-btn {
     width: 100%;
     display: flex;
@@ -1449,9 +1407,6 @@ h1, h2, h3, h4 {
     overflow-wrap: anywhere;
 }
 
-/* -----------------------------------------------------------------------------
- * Main Workspace, Page Header & Smooth Scroll Reveals
- * ----------------------------------------------------------------------------- */
 .app-shell {
     width: 100%;
     min-height: 100vh;
@@ -1498,7 +1453,6 @@ h1, h2, h3, h4 {
 .delay-3 { transition-delay: 140ms; }
 .delay-4 { transition-delay: 190ms; }
 
-/* Inner Page Header (Appliances, Smart Rules, Simulator, Analytics, Settings) */
 .page-header.glass-page-header {
     display: flex;
     align-items: flex-end;
@@ -1554,9 +1508,6 @@ h1, h2, h3, h4 {
     flex-wrap: wrap;
 }
 
-/* -----------------------------------------------------------------------------
- * Live Status Banner & Notices
- * ----------------------------------------------------------------------------- */
 .status-banner {
     display: flex;
     align-items: center;
@@ -1658,9 +1609,6 @@ h1, h2, h3, h4 {
     border-color: var(--solar-border);
 }
 
-/* -----------------------------------------------------------------------------
- * Grids, Frosted Glass Stat Cards & Editorial Cards
- * ----------------------------------------------------------------------------- */
 .summary-grid-4 {
     width: 100%;
     display: grid;
@@ -1790,7 +1738,6 @@ h1, h2, h3, h4 {
     color: var(--text-muted);
 }
 
-/* Standard Frosted Glass Cards */
 .card {
     background: var(--bg-surface);
     backdrop-filter: blur(22px) saturate(150%);
@@ -1836,7 +1783,6 @@ h1, h2, h3, h4 {
     padding: 20px 22px;
 }
 
-/* Pills */
 .pill {
     display: inline-flex;
     align-items: center;
@@ -1884,7 +1830,6 @@ h1, h2, h3, h4 {
     color: var(--danger);
 }
 
-/* Canvas Wrappers */
 .flow-canvas-wrap {
     padding: 16px 20px;
     width: 100%;
@@ -1905,9 +1850,6 @@ h1, h2, h3, h4 {
     border-radius: 12px;
 }
 
-/* -----------------------------------------------------------------------------
- * Interactive Pill Buttons, Forms, Sliders & Toggles
- * ----------------------------------------------------------------------------- */
 .btn,
 .btn-interactive {
     display: inline-flex;
@@ -2077,7 +2019,6 @@ h1, h2, h3, h4 {
     height: 28px;
 }
 
-/* Forms */
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2151,7 +2092,6 @@ h1, h2, h3, h4 {
     box-shadow: 0 0 0 3px var(--solar-soft);
 }
 
-/* Sliders */
 .slider-card {
     padding: 15px 16px;
     border-radius: 16px;
@@ -2209,7 +2149,6 @@ h1, h2, h3, h4 {
     flex-wrap: wrap;
 }
 
-/* Toggle Switches */
 .toggle-switch {
     position: relative;
     display: inline-block;
@@ -2266,9 +2205,6 @@ h1, h2, h3, h4 {
     background-color: var(--battery);
 }
 
-/* -----------------------------------------------------------------------------
- * Appliance Rows, Rules, Simulator Switch Cards & Tables
- * ----------------------------------------------------------------------------- */
 .appliance-stack {
     display: flex;
     flex-direction: column;
@@ -2371,7 +2307,6 @@ h1, h2, h3, h4 {
     z-index: 40;
 }
 
-/* Custom Neon-Green Select Dropdown (replaces OS blue <select> popup) */
 .vg-select-wrap {
     position: relative;
     width: 100%;
@@ -2519,7 +2454,6 @@ h1, h2, h3, h4 {
     background-position: right 15px center;
 }
 
-/* Elastic Bubble Focus: subtle hover expand while siblings gently shorten */
 @media (min-width: 641px) {
     .filter-bar:has(> :hover, > :focus-within, > .vg-select-wrap.open) > * {
         flex-grow: 0.91;
@@ -2717,9 +2651,6 @@ h1, h2, h3, h4 {
 .bill-bar-fill.bar-before { background-color: var(--text-muted); }
 .bill-bar-fill.bar-after  { background-color: var(--solar); }
 
-/* -----------------------------------------------------------------------------
- * Auth / Login Page & Brand Badge
- * ----------------------------------------------------------------------------- */
 .brand-badge,
 .auth-brand-badge {
     width: 38px;
@@ -2808,9 +2739,6 @@ h1, h2, h3, h4 {
     background-color: var(--border);
 }
 
-/* -----------------------------------------------------------------------------
- * SolarSphere Voice Agent & Assistant Dock (Luminous Lime-Emerald Orb)
- * ----------------------------------------------------------------------------- */
 .vg-assistant-dock {
     position: fixed;
     right: 20px;
@@ -3149,9 +3077,6 @@ h1, h2, h3, h4 {
     display: none;
 }
 
-/* -----------------------------------------------------------------------------
- * Responsive Breakpoints
- * ----------------------------------------------------------------------------- */
 @media (max-width: 1120px) {
     .summary-grid-4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3246,9 +3171,6 @@ h1, h2, h3, h4 {
     }
 }
 
-/* -----------------------------------------------------------------------------
- * @media print (Crisp Black-on-White A4 Audit Report)
- * ----------------------------------------------------------------------------- */
 @media print {
     @page {
         size: A4 landscape;

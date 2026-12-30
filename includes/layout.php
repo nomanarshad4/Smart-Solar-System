@@ -1,14 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Shared Multi-Page Layout (SolarSphere Alpine Eco-Glass Design)
- * File: /includes/layout.php
- * =============================================================================
- * Included by index.php, appliances.php, schedules.php, simulator.php,
- * analytics.php, and settings.php so navigation, active site switcher,
- * theme toggle, and user account state stay 100% consistent.
- * =============================================================================
- */
+// shared top bar, menu, and footer used by all pages
 
 declare(strict_types=1);
 
@@ -16,10 +7,6 @@ require_once dirname(__DIR__) . '/api/security.php';
 
 init_secure_session();
 
-/**
- * Renders the HTML head, SolarSphere frosted-glass floating pill navbar,
- * slide-over drawer, atmospheric mountain backdrop, and opening <main>.
- */
 function render_page_start(string $pageTitle, string $activeNav, string $pageSubtitle = ''): void
 {
     header('X-Content-Type-Options: nosniff');
@@ -178,11 +165,6 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
     <?php
 }
 
-/**
- * Closes <main>, loads jQuery + shared VoltGrid core, motion & assistant scripts.
- *
- * @param array<int, string> $extraScripts
- */
 function render_page_end(array $extraScripts = []): void
 {
     ?>

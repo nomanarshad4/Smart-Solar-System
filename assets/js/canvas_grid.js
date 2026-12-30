@@ -1,19 +1,4 @@
-/**
- * =============================================================================
- * VoltGrid — Clean Consumer Power Flow Visual (Light & Dark Mode Aware)
- * File: /assets/js/canvas_grid.js
- * =============================================================================
- * Renders an intuitive, Tesla-Energy / Apple-Home-inspired live power flow:
- *   - Solar Panels  (Top-Left)     -> Emerald (#059669 / #10B981)
- *   - Grid Power    (Bottom-Left)  -> Blue    (#0284C7 / #38BDF8) / Crimson Outage
- *   - Home Hub      (Center)       -> Clean energy router connecting everything
- *   - Home Battery  (Bottom-Center)-> Amber   (#D97706 / #F59E0B) with % charge bar
- *   - Your Home     (Right)        -> Must Stay On / Important / Can Pause loads
- *
- * Crisp HiDPI scaling (devicePixelRatio + ResizeObserver), zero scrollbars.
- * =============================================================================
- */
-
+// draws the moving power flow lines on the canvas
 (function (window) {
     'use strict';
 
@@ -221,11 +206,9 @@
             const compact = W < 620;
             const medium = W < 760;
 
-            // Clean soft canvas surface
             ctx.fillStyle = P.bg;
             ctx.fillRect(0, 0, W, H);
 
-            // Responsive geometry
             const padX = compact ? 10 : (medium ? 14 : 22);
             const sideW = compact ? Math.floor(W * 0.31) : (medium ? Math.min(205, Math.floor(W * 0.275)) : Math.min(214, Math.floor(W * 0.255)));
             const rightW = compact ? Math.floor(W * 0.33) : (medium ? Math.min(225, Math.floor(W * 0.295)) : Math.min(238, Math.floor(W * 0.285)));
@@ -243,8 +226,6 @@
 
             const hubMidY = hubBox.y + Math.round(hubBox.h / 2);
 
-            // 1. Connecting Flow Lines
-            // Solar -> Hub
             this.drawFlowLine(ctx, P, [
                 { x: solarBox.x + solarBox.w, y: solarBox.y + 64 },
                 { x: hubBox.x, y: solarBox.y + 64 }
@@ -254,7 +235,6 @@
                 phase: this.phases.solar
             });
 
-            // Grid <-> Hub
             const gMidX = Math.round((gridBox.x + gridBox.w + hubBox.x) / 2);
             const gridPath = [
                 { x: gridBox.x + gridBox.w, y: gridBox.y + 60 },
@@ -272,7 +252,6 @@
                 this.drawFlowLine(ctx, P, gridPath, { color: P.grid, active: false });
             }
 
-            // Hub <-> Home Battery
             const bFlow = s.batteryNetFlowWatts || 0;
             const bAtFloor = s.batterySocPct <= s.reserveFloorPct;
             this.drawFlowLine(ctx, P, [
@@ -285,7 +264,6 @@
                 phase: this.phases.battery
             });
 
-            // Hub -> Your Home
             const homeColor = s.shedLoadWatts > 0 ? P.battery : (s.gridSuppliedWatts > s.solarSuppliedWatts ? P.grid : P.solar);
             this.drawFlowLine(ctx, P, [
                 { x: hubBox.x + hubBox.w, y: hubMidY },
@@ -296,7 +274,6 @@
                 phase: this.phases.home
             });
 
-            // 2. Render Clean Consumer Cards
             this.drawSolarCard(ctx, P, solarBox, s, compact);
             this.drawGridCard(ctx, P, gridBox, s, compact);
             this.drawHubCard(ctx, P, hubBox, s, compact);
@@ -395,7 +372,6 @@
 
             const innerW = Math.max(60, box.w - 28);
 
-            // Emerald dot + title
             ctx.beginPath();
             ctx.arc(box.x + 16, box.y + 22, 4.5, 0, Math.PI * 2);
             ctx.fillStyle = active ? P.solar : P.textMuted;
@@ -417,7 +393,6 @@
             ctx.fillStyle = P.textMuted;
             ctx.fillText(solarSubTxt, box.x + 14, box.y + 82, innerW);
 
-            // Clean progress bar
             const pct = Math.min(1, Math.max(0, (s.liveSolarWatts || 0) / Math.max(1, (s.solarCapacityKw || 1) * 1000)));
             const bx = box.x + 14, by = box.y + box.h - 22, bw = box.w - 28;
             roundedRectPath(ctx, bx, by, bw, 7, 4);
@@ -539,7 +514,6 @@
             this.fitFont(ctx, flowTxt, innerW, 11, 9.5, '500', FONT_SANS);
             ctx.fillText(flowTxt, box.x + 14, box.y + 78, innerW);
 
-            // Battery gauge with reserve mark
             const bx = box.x + 14, by = box.y + box.h - 24, bw = box.w - 28;
             roundedRectPath(ctx, bx, by, bw, 8, 4);
             ctx.fillStyle = P.cardSubtle;
@@ -583,7 +557,6 @@
                 box.y + 80
             );
 
-            // Friendly 3-Tier Breakdown inside Home Card
             const rows = [
                 { num: 1, title: 'Must Stay On', color: P.solar },
                 { num: 2, title: 'Important',    color: P.grid },
@@ -601,7 +574,6 @@
                 ctx.fillStyle = isPaused ? P.dangerSoft : P.cardSubtle;
                 ctx.fill();
 
-                // Left accent pill
                 ctx.fillStyle = isPaused ? P.danger : r.color;
                 roundedRectPath(ctx, box.x + 14, y, 4, rowH - 8, 2);
                 ctx.fill();

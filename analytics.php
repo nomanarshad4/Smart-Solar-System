@@ -1,15 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Bills, Analytics & Event Audit Log
- * File: /analytics.php
- * =============================================================================
- * Features:
- *   - 24-Hour Solar Generation vs. Home Usage chart (HiDPI HTML5 Canvas)
- *   - Monthly Electricity Bill Estimator (Before VoltGrid vs. After VoltGrid PKR)
- *   - Searchable Outage & Auto-Pause Event Log + Printable Report link
- * =============================================================================
- */
+// page for charts, monthly bill estimate, and logs
 
 declare(strict_types=1);
 
@@ -436,4 +426,3 @@ render_page_end();
     $(function () { AnalyticsPage.init(); });
 })(jQuery);
 </script>
-

@@ -1,14 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Outage & Weather Simulator (Dedicated Interactive Demo Lab)
- * File: /simulator.php
- * =============================================================================
- * Keeps daily Home Overview calm while giving students, teachers, and users a
- * dedicated interactive lab to test Cloud Cover, Battery Charge, Grid Outages,
- * Peak Tariff Protection, Site Presets, and C++17 Engine execution latency.
- * =============================================================================
- */
+// page to test weather, battery, and power cuts
 
 declare(strict_types=1);
 
@@ -171,4 +162,3 @@ render_page_start(
 
 <?php
 render_page_end();
-

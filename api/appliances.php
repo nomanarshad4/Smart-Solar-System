@@ -1,17 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Appliances CRUD API Endpoint
- * File: /api/appliances.php
- * =============================================================================
- * GET  /api/appliances.php?preset_id=1
- *      Lists all appliances for the selected site with room & friendly priority.
- *
- * POST /api/appliances.php (CSRF-protected)
- *      Supports action: "create" | "update" | "delete" | "toggle"
- *      (Also accepts HTTP PUT / DELETE for RESTful compatibility.)
- * =============================================================================
- */
+// api to add, update, or delete appliances in mysql
 
 declare(strict_types=1);
 
@@ -29,10 +17,6 @@ function friendly_priority_label(int $tier): string
     };
 }
 
-/**
- * Checks whether the `room` column exists on `appliances` so even an older
- * pre-migration database won't throw a 500 error.
- */
 function appliances_has_room_column(PDO $pdo): bool
 {
     static $hasRoom = null;
@@ -62,9 +46,6 @@ if (!$pdo instanceof PDO) {
 $method  = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 $hasRoom = appliances_has_room_column($pdo);
 
-// =============================================================================
-// GET — List Appliances for a Site Preset
-// =============================================================================
 if ($method === 'GET') {
     $presetId = clamp_int($_GET['preset_id'] ?? 1, 1, 1000000, 1);
 
@@ -113,9 +94,6 @@ if ($method === 'GET') {
     }
 }
 
-// =============================================================================
-// POST / PUT / DELETE — Create, Edit, Toggle, or Delete Appliance (CSRF)
-// =============================================================================
 $payload = read_json_body(32768);
 require_csrf_token($payload);
 
@@ -150,7 +128,6 @@ try {
             json_response(['ok' => false, 'error' => 'Wattage must be at least 1 W.'], 400);
         }
 
-        // Ensure target site preset exists
         $check = $pdo->prepare('SELECT id FROM site_presets WHERE id = :id LIMIT 1');
         $check->execute([':id' => $presetId]);
         if ($check->fetchColumn() === false) {
@@ -314,4 +291,3 @@ try {
 } catch (PDOException $e) {
     handle_db_exception($e, 'appliances_' . $action);
 }
-

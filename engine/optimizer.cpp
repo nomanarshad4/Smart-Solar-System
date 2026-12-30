@@ -1,57 +1,4 @@
-/**
- * =============================================================================
- * VoltGrid — C++17 Smart Solar Micro-Grid & Load-Shedding Optimizer
- * File: /engine/optimizer.cpp
- * =============================================================================
- *
- * ALGORITHM OVERVIEW (Viva Explanation Guide):
- * --------------------------------------------
- * 1. Parse & Sanitize Input:
- *    Reads a single JSON payload from `stdin` using a built-in zero-dependency
- *    recursive-descent JSON parser. Clamps all numeric values to safe physical
- *    ranges (e.g., cloud cover 0..100%, SoC 0..100%, watts >= 0) so invalid or
- *    hostile inputs can never crash the binary.
- *
- * 2. Compute Available Clean Energy (1-Hour Dispatch Horizon):
- *    - Live Solar PV (W) = solar_capacity_kw * 1000 * (1 - cloud_cover_pct / 100)
- *    - Usable Battery (Wh -> W for 1h) =
- *        battery_kwh * 1000 * max(0, battery_soc_pct - reserve_floor_pct) / 100
- *      (If battery_soc_pct <= reserve_floor_pct, battery discharge is 0 W to
- *       prevent deep-discharge degradation.)
- *
- * 3. Priority-Tier Greedy Load Allocation:
- *    Enabled appliances are sorted by `priority_tier` ascending:
- *      Tier 1 (Critical) -> Tier 2 (Essential) -> Tier 3 (Non-Essential).
- *    For each enabled appliance, power is allocated in strict merit order:
- *      (a) Solar PV first      — Rs. 0/kWh, zero carbon.
- *      (b) Battery Bank second — Rs. 0 marginal cost, only above reserve floor.
- *      (c) Utility Grid third  — Only if `grid_available == true`. During Peak
- *          TOU hours (`is_peak_hour == true`), Tier 3 loads are blocked from
- *          importing expensive Peak Grid power ("Peak tariff protection").
- *    Any enabled load that cannot be completely and safely powered is marked
- *    `status: "AUTO_SHED"` with a human-readable `reason`.
- *
- * 4. Post-Dispatch Accounting & KPIs:
- *    - Unused Solar PV charges the battery first (up to 100% SoC), then exports
- *      any remainder if the grid is online.
- *    - Computes battery net flow (+charging / -discharging), safe
- *      `backup_hours_left` (guarded against 0 W division by zero), hourly PKR
- *      savings vs. 100% Utility Grid operation, hourly CO2 savings (kg), and
- *      high-resolution execution time in milliseconds.
- *
- * COMPILE COMMANDS:
- * -----------------
- * Linux / macOS:
- *   g++ -O2 -std=c++17 engine/optimizer.cpp -o engine/optimizer
- *
- * Windows (MinGW-w64 / MSYS2 / WinLibs):
- *   g++ -O2 -std=c++17 engine/optimizer.cpp -o engine/optimizer.exe
- *
- * Windows (MSVC Developer Command Prompt):
- *   cl /O2 /std:c++17 /EHsc engine\optimizer.cpp /Fe:engine\optimizer.exe
- * =============================================================================
- */
-
+// c++ program that calculates solar, battery, and grid power
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -66,10 +13,6 @@
 #include <vector>
 
 namespace voltgrid {
-
-// =============================================================================
-// Lightweight Zero-Dependency Recursive-Descent JSON Parser (Standard C++17)
-// =============================================================================
 
 enum class JsonType { Null, Bool, Number, String, Array, Object };
 
@@ -152,7 +95,7 @@ private:
     }
 
     JsonValue parseObject(int depth) {
-        advance(); // consume '{'
+        advance();
         JsonValue obj;
         obj.type = JsonType::Object;
 
@@ -187,7 +130,7 @@ private:
     }
 
     JsonValue parseArray(int depth) {
-        advance(); // consume '['
+        advance();
         JsonValue arr;
         arr.type = JsonType::Array;
 
@@ -238,7 +181,7 @@ private:
                     case 'r':  out.push_back('\r'); break;
                     case 't':  out.push_back('\t'); break;
                     case 'u': {
-                        // Consume 4 hex digits (\uXXXX); encode basic ASCII or '?'
+
                         unsigned int codepoint = 0;
                         for (int i = 0; i < 4; ++i) {
                             char hex = advance();
@@ -336,10 +279,6 @@ private:
     }
 };
 
-// =============================================================================
-// Safe Extraction, Clamping & JSON Serialization Helpers
-// =============================================================================
-
 double clampDouble(double val, double minVal, double maxVal, double fallback) {
     if (!std::isfinite(val)) return fallback;
     if (val < minVal) return minVal;
@@ -402,7 +341,7 @@ int extractClampedInt(
     }
 
     if (!std::isfinite(raw)) return defaultVal;
-    // Clamp in double domain first to prevent int cast overflow
+
     if (raw < static_cast<double>(minVal)) return minVal;
     if (raw > static_cast<double>(maxVal)) return maxVal;
     return clampInt(static_cast<int>(std::llround(raw)), minVal, maxVal);
@@ -424,7 +363,7 @@ bool extractBool(const JsonValue& obj, const std::string& key, bool defaultVal) 
 std::string truncateUtf8(const std::string& s, std::size_t maxBytes) {
     if (s.size() <= maxBytes) return s;
     std::size_t end = maxBytes;
-    // Back up over UTF-8 continuation bytes (10xxxxxx) so we don't split a codepoint
+
     while (end > 0 && (static_cast<unsigned char>(s[end]) & 0xC0) == 0x80) {
         --end;
     }
@@ -437,7 +376,7 @@ std::string extractString(const JsonValue& obj, const std::string& key, const st
 
     if (field->type == JsonType::String) {
         if (field->str_val.empty()) return defaultVal;
-        // Truncate overly long names safely on a valid UTF-8 boundary
+
         return truncateUtf8(field->str_val, 120);
     }
     if (field->type == JsonType::Number && std::isfinite(field->num_val)) {
@@ -478,21 +417,16 @@ std::string formatDouble(double val, int precision = 2) {
     return oss.str();
 }
 
-// =============================================================================
-// Domain Models for Micro-Grid Optimization
-// =============================================================================
-
 struct ApplianceDecision {
     int input_order = 0;
     int id = 0;
     std::string name;
     double watts = 0.0;
-    int priority_tier = 3; // 1 = Critical, 2 = Essential, 3 = Non-Essential
+    int priority_tier = 3;
     bool user_enabled = true;
 
-    // Optimization outputs
     bool powered = false;
-    std::string status = "USER_OFF"; // "ACTIVE", "AUTO_SHED", or "USER_OFF"
+    std::string status = "USER_OFF";
     std::string reason;
     std::string primary_source = "NONE";
     double solar_watts = 0.0;
@@ -500,11 +434,7 @@ struct ApplianceDecision {
     double grid_watts = 0.0;
 };
 
-} // namespace voltgrid
-
-// =============================================================================
-// Main Entry Point
-// =============================================================================
+}
 
 int main() {
     using namespace voltgrid;
@@ -526,9 +456,7 @@ int main() {
     };
 
     try {
-        // ---------------------------------------------------------------------
-        // 1. Read JSON payload from stdin with a 2 MB safety cap
-        // ---------------------------------------------------------------------
+
         constexpr std::size_t kMaxStdinBytes = 2 * 1024 * 1024;
         std::string rawInput;
         char buffer[4096];
@@ -554,9 +482,6 @@ int main() {
             return emitErrorAndExit("Appliances count exceeds maximum supported limit (500).");
         }
 
-        // ---------------------------------------------------------------------
-        // 2. Extract & Clamp Micro-Grid Parameters
-        // ---------------------------------------------------------------------
         const double solarCapacityKw = extractClampedDouble(root, "solar_capacity_kw", 0.0, 10000.0, 0.0);
         const double cloudCoverPct   = extractClampedDouble(root, "cloud_cover_pct",   0.0, 100.0,   0.0);
         const double batteryKwh      = extractClampedDouble(root, "battery_kwh",       0.0, 50000.0, 0.0);
@@ -571,7 +496,6 @@ int main() {
 
         const double appliedRatePkr  = isPeakHour ? peakRatePkr : offpeakRatePkr;
 
-        // Parse appliances list
         std::vector<ApplianceDecision> appliances;
         appliances.reserve(appliancesNode->arr_val.size());
 
@@ -588,7 +512,6 @@ int main() {
             app.watts         = extractClampedDouble(item, "watts", 0.0, 1000000.0, 0.0);
             app.priority_tier = extractClampedInt(item, "priority_tier", 1, 3, 3);
 
-            // Accept `user_enabled` (primary) or `enabled` (fallback)
             if (item.hasKey("user_enabled")) {
                 app.user_enabled = extractBool(item, "user_enabled", true);
             } else {
@@ -598,10 +521,6 @@ int main() {
             appliances.push_back(app);
         }
 
-        // ---------------------------------------------------------------------
-        // 3. Compute Live Solar PV & Usable Battery Budget (1-Hour Step)
-        // ---------------------------------------------------------------------
-        // Formula: solar_capacity_kw * 1000 * (1 - cloud_cover_pct / 100.0)
         const double liveSolarWatts = clampDouble(
             solarCapacityKw * 1000.0 * (1.0 - (cloudCoverPct / 100.0)),
             0.0,
@@ -611,20 +530,14 @@ int main() {
 
         const double batteryCapacityWh = batteryKwh * 1000.0;
 
-        // Battery only discharges while battery_soc_pct > reserve_floor_pct
         const double usableBatteryWh = (batterySocPct > reserveFloorPct && batteryCapacityWh > 0.0)
             ? batteryCapacityWh * ((batterySocPct - reserveFloorPct) / 100.0)
             : 0.0;
 
-        // Remaining energy headroom above current SoC for solar charging
         const double batteryChargeHeadroomWh = (batteryCapacityWh > 0.0 && batterySocPct < 100.0)
             ? batteryCapacityWh * ((100.0 - batterySocPct) / 100.0)
             : 0.0;
 
-        // ---------------------------------------------------------------------
-        // 4. Sort Appliances by Priority Tier Ascending (1 -> 2 -> 3)
-        // ---------------------------------------------------------------------
-        // Stable tie-breaker (`input_order`) ensures deterministic decisions.
         std::sort(appliances.begin(), appliances.end(),
             [](const ApplianceDecision& a, const ApplianceDecision& b) {
                 if (a.priority_tier != b.priority_tier) {
@@ -634,11 +547,8 @@ int main() {
             }
         );
 
-        // ---------------------------------------------------------------------
-        // 5. Greedy Power Allocation: Solar PV -> Battery -> Utility Grid
-        // ---------------------------------------------------------------------
         double remainingSolarW   = liveSolarWatts;
-        double remainingBatteryW = usableBatteryWh; // 1 Wh over 1 hour = 1 W continuous
+        double remainingBatteryW = usableBatteryWh;
         double remainingGridW    = gridAvailable ? gridMaxImportW : 0.0;
 
         double totalRequestedWatts  = 0.0;
@@ -662,7 +572,6 @@ int main() {
 
             totalRequestedWatts += app.watts;
 
-            // Zero-watt enabled edge case
             if (app.watts <= 0.0) {
                 app.powered        = true;
                 app.status         = "ACTIVE";
@@ -672,15 +581,13 @@ int main() {
                 continue;
             }
 
-            // Tariff rule: During Peak hours, avoid Utility Grid for Tier 3 loads
-            // to save PKR unless Solar + Battery alone can cover them.
             const bool allowGridForLoad = gridAvailable && !(isPeakHour && app.priority_tier == 3);
             const double gridBudgetForLoad = allowGridForLoad ? remainingGridW : 0.0;
 
             const double maxAvailableForLoad = remainingSolarW + remainingBatteryW + gridBudgetForLoad;
 
             if (app.watts <= maxAvailableForLoad + 1e-6) {
-                // Allocate strictly in order: (a) Solar -> (b) Battery -> (c) Grid
+
                 double needed = app.watts;
 
                 const double fromSolar = std::min(needed, remainingSolarW);
@@ -708,7 +615,6 @@ int main() {
                 servedLoadWatts      += app.watts;
                 ++activeCount;
 
-                // Label primary power source & clear viva-friendly explanation
                 if (fromSolar >= fromBattery && fromSolar >= fromGrid && fromBattery < 0.5 && fromGrid < 0.5) {
                     app.primary_source = "SOLAR";
                     app.reason = "Powered 100% by free Solar PV";
@@ -730,7 +636,7 @@ int main() {
                         : "Powered by Off-Peak Utility Grid";
                 }
             } else {
-                // Cannot safely power this load -> AUTO_SHED with explicit reason
+
                 app.powered        = false;
                 app.status         = "AUTO_SHED";
                 app.primary_source = "NONE";
@@ -749,16 +655,11 @@ int main() {
             }
         }
 
-        // ---------------------------------------------------------------------
-        // 6. Excess Solar Charging, Battery Net Flow, Backup Time & Savings
-        // ---------------------------------------------------------------------
-        // Any remaining Solar PV charges the battery first, then exports/curtails
         const double solarToBatteryWatts = std::min(remainingSolarW, batteryChargeHeadroomWh);
         const double leftoverSolarAfterCharge = std::max(0.0, remainingSolarW - solarToBatteryWatts);
         const double gridExportWatts     = gridAvailable ? leftoverSolarAfterCharge : 0.0;
         const double curtailedSolarWatts = gridAvailable ? 0.0 : leftoverSolarAfterCharge;
 
-        // Battery net flow convention: +charging / -discharging
         const double batteryNetFlowWatts = solarToBatteryWatts - batterySuppliedWatts;
 
         std::string batteryState = "IDLE";
@@ -770,7 +671,6 @@ int main() {
             batteryState = "RESERVE_LOCKED";
         }
 
-        // Project Battery SoC after 1 hour (clamped 0..100%)
         double batterySocAfterPct = batterySocPct;
         if (batteryCapacityWh > 0.0) {
             batterySocAfterPct = clampDouble(
@@ -781,9 +681,6 @@ int main() {
             );
         }
 
-        // Safe backup_hours_left calculation (strictly guarded against 0W division)
-        // Uses active battery drain if discharging; otherwise estimates standalone
-        // battery runtime for the currently served load.
         double backupHoursLeft = 0.0;
         const double referenceDrainWatts = (batterySuppliedWatts > 1e-6)
             ? batterySuppliedWatts
@@ -793,32 +690,23 @@ int main() {
             backupHoursLeft = clampDouble(usableBatteryWh / referenceDrainWatts, 0.0, 999.0, 0.0);
         }
 
-        // Economic & Environmental KPIs (1-Hour Rate)
-        // Compare actual grid spend against running all served + peak-protected loads
-        // entirely on Utility Grid.
         const double gridCostPkrPerHour = (gridSuppliedWatts / 1000.0) * appliedRatePkr;
         const double referenceGridWatts = gridAvailable ? totalRequestedWatts : servedLoadWatts;
         const double baselineGridCostPkrPerHour = (referenceGridWatts / 1000.0) * appliedRatePkr;
         const double pkrSavedPerHour = std::max(0.0, baselineGridCostPkrPerHour - gridCostPkrPerHour);
 
-        // Pakistan grid average carbon intensity factor: ~0.48 kg CO2 per kWh
-        // Clean energy displacing fossil-heavy grid = Solar + Battery to loads + Exported Solar
         constexpr double kPakistanGridCo2KgPerKwh = 0.48;
         const double cleanDisplacedKwh = (solarSuppliedWatts + batterySuppliedWatts + gridExportWatts) / 1000.0;
         const double co2SavedKgPerHour = cleanDisplacedKwh * kPakistanGridCo2KgPerKwh;
 
         const double execMs = elapsedMs();
 
-        // ---------------------------------------------------------------------
-        // 7. Serialize Deterministic JSON Result to stdout
-        // ---------------------------------------------------------------------
         std::ostringstream out;
         out << "{"
             << "\"ok\":true,"
             << "\"engine\":\"cpp17\","
             << "\"execution_time_ms\":" << formatDouble(execMs, 3) << ","
 
-            // Top-level summary metrics for quick reading & viva demos
             << "\"live_solar_watts\":" << formatDouble(liveSolarWatts) << ","
             << "\"solar_supplied_watts\":" << formatDouble(solarSuppliedWatts) << ","
             << "\"battery_supplied_watts\":" << formatDouble(batterySuppliedWatts) << ","
@@ -828,7 +716,6 @@ int main() {
             << "\"pkr_saved_per_hour\":" << formatDouble(pkrSavedPerHour) << ","
             << "\"co2_saved_kg_per_hour\":" << formatDouble(co2SavedKgPerHour, 3) << ","
 
-            // Sanitized/clamped inputs echo
             << "\"inputs_clamped\":{"
             << "\"solar_capacity_kw\":" << formatDouble(solarCapacityKw, 3) << ","
             << "\"cloud_cover_pct\":" << formatDouble(cloudCoverPct) << ","
@@ -841,7 +728,6 @@ int main() {
             << "\"offpeak_rate_pkr\":" << formatDouble(offpeakRatePkr)
             << "},"
 
-            // Detailed power-flow bus breakdown (for HTML5 Canvas & telemetry_logs)
             << "\"power_flow\":{"
             << "\"live_solar_watts\":" << formatDouble(liveSolarWatts) << ","
             << "\"total_requested_watts\":" << formatDouble(totalRequestedWatts) << ","
@@ -857,7 +743,6 @@ int main() {
             << "\"battery_state\":\"" << batteryState << "\""
             << "},"
 
-            // Battery health & runtime summary
             << "\"battery\":{"
             << "\"soc_before_pct\":" << formatDouble(batterySocPct) << ","
             << "\"soc_after_1h_pct\":" << formatDouble(batterySocAfterPct) << ","
@@ -868,7 +753,6 @@ int main() {
             << "\"backup_hours_left\":" << formatDouble(backupHoursLeft)
             << "},"
 
-            // Tariff, cost & sustainability metrics
             << "\"metrics\":{"
             << "\"tariff_period\":\"" << (isPeakHour ? "PEAK" : "OFF_PEAK") << "\","
             << "\"applied_rate_pkr\":" << formatDouble(appliedRatePkr) << ","
@@ -881,7 +765,6 @@ int main() {
             << "\"execution_time_ms\":" << formatDouble(execMs, 3)
             << "},"
 
-            // Per-appliance dispatch decisions (sorted by priority_tier 1 -> 2 -> 3)
             << "\"appliances\":[";
 
         for (std::size_t i = 0; i < appliances.size(); ++i) {

@@ -1,14 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Solar Hardware, Tariff Rates & Account Settings
- * File: /settings.php
- * =============================================================================
- * Lets users customize their Solar Capacity (kW), Home Battery Capacity (kWh),
- * Battery Reserve Floor (%), Grid Limit (kW), and Pakistani Peak / Off-Peak
- * PKR electricity rates saved directly in MySQL via /api/settings.php.
- * =============================================================================
- */
+// page to change solar, battery, and price settings
 
 declare(strict_types=1);
 
@@ -215,4 +206,3 @@ render_page_end();
     $(function () { SettingsPage.init(); });
 })(jQuery);
 </script>
-

@@ -1,13 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Printable Efficiency & CO2 Audit Report
- * File: /report.php
- * =============================================================================
- * Clean Light-Mode consumer & academic audit report with crisp `@media print`
- * A4 formatting and plain-English labels.
- * =============================================================================
- */
+// printable energy report page
 
 declare(strict_types=1);
 

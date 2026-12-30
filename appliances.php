@@ -1,14 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — My Appliances (Full MySQL CRUD with Room & Priority Filters)
- * File: /appliances.php
- * =============================================================================
- * Allows homeowners and operators to Add, Edit, Toggle, Delete, and Filter
- * appliances by Room or Priority ("Must Stay On", "Important", "Can Pause").
- * Persists directly to MySQL via /api/appliances.php (PDO + CSRF).
- * =============================================================================
- */
+// page to view, add, edit, and delete appliances
 
 declare(strict_types=1);
 
@@ -356,4 +347,3 @@ render_page_end();
     $(function () { AppliancesPage.init(); });
 })(jQuery);
 </script>
-

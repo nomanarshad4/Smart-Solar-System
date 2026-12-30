@@ -1,19 +1,4 @@
-/**
- * =============================================================================
- * VoltGrid — Collapsible Voice Agent & SCADA Operations Assistant
- * File: /assets/js/assistant.js
- * =============================================================================
- * Features:
- *   - Dockable, collapsible bottom-right drawer matching the Industrial SCADA UI
- *   - Dual input: Text typing + native Web Speech API (`SpeechRecognition` /
- *     `webkitSpeechRecognition`) with graceful disable & tooltip if unsupported
- *   - Spoken replies via `window.speechSynthesis` with persistent Mute toggle
- *   - 4 quick-tap chips for instant testing and viva demonstrations
- *   - Automatic execution of structured UI `action` commands returned by
- *     `/api/assistant.php` (TRIGGER_OUTAGE, RESTORE_GRID, SET_PEAK, SWITCH_PRESET)
- * =============================================================================
- */
-
+// javascript for the floating chat and voice helper
 (function (window, $) {
     'use strict';
 
@@ -49,11 +34,8 @@
         speechRecSupported: false,
         speechSynthSupported: false,
 
-        /**
-         * Initializes the assistant dock on the dashboard page.
-         */
         init() {
-            // Mount the floating Voice & Chat Assistant on all main sidebar pages
+
             if (!$('#globalSiteSelect').length || $('#vgAssistantDock').length) {
                 return;
             }
@@ -75,9 +57,6 @@
             );
         },
 
-        /**
-         * Feature-detects Web Speech API cleanly with zero console errors.
-         */
         detectSpeechCapabilities() {
             const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
             this.speechRecSupported = typeof SpeechRec === 'function';
@@ -86,9 +65,6 @@
                 && typeof window.SpeechSynthesisUtterance === 'function');
         },
 
-        /**
-         * Injects the Industrial SCADA dockable drawer into document body.
-         */
         renderDrawer() {
             const chipsHtml = QUICK_CHIPS.map((label) => (
                 `<button type="button" class="vg-chip js-vg-chip" data-prompt="${escapeHtml(label)}">${escapeHtml(label)}</button>`
@@ -171,9 +147,6 @@
             $('body').append(markup);
         },
 
-        /**
-         * Configures SpeechRecognition safely when supported by the browser.
-         */
         initSpeechRecognition() {
             if (!this.speechRecSupported) {
                 return;
@@ -222,7 +195,7 @@
 
                 this.recognition = rec;
             } catch (e) {
-                // Gracefully disable mic if browser blocks instantiation
+
                 this.speechRecSupported = false;
                 this.recognition = null;
                 $('#vgMicBtn')
@@ -232,9 +205,6 @@
             }
         },
 
-        /**
-         * Wires UI clicks, form submissions, quick chips, and voice controls.
-         */
         bindEvents() {
             const self = this;
 
@@ -251,7 +221,7 @@
                 self.isMuted = !self.isMuted;
                 try {
                     window.sessionStorage.setItem('vg_assistant_muted', self.isMuted ? '1' : '0');
-                } catch (e) { /* ignore storage restrictions */ }
+                } catch (e) {  }
 
                 $(this)
                     .toggleClass('is-muted', self.isMuted)
@@ -280,7 +250,6 @@
                 self.sendMessage(prompt);
             });
 
-            // Keyboard shortcut: Escape closes the drawer
             $(document).on('keydown', function (e) {
                 if (e.key === 'Escape' && self.isOpen) {
                     self.setOpen(false);
@@ -315,7 +284,7 @@
             try {
                 this.recognition.start();
             } catch (e) {
-                // Ignore InvalidStateError if already starting
+
             }
         },
 
@@ -323,7 +292,7 @@
             if (this.recognition && this.isListening) {
                 try {
                     this.recognition.stop();
-                } catch (e) { /* noop */ }
+                } catch (e) {  }
             }
             this.isListening = false;
             this.updateListeningUi(false);
@@ -337,9 +306,6 @@
             );
         },
 
-        /**
-         * Speaks reply aloud using Web Speech Synthesis when unmuted.
-         */
         speak(text) {
             if (!this.speechSynthSupported || this.isMuted || !text) {
                 return;
@@ -352,7 +318,7 @@
                 utterance.pitch = 1.0;
                 window.speechSynthesis.speak(utterance);
             } catch (e) {
-                // Silently skip if speech synthesis is blocked
+
             }
         },
 
@@ -360,12 +326,9 @@
             if (!this.speechSynthSupported) return;
             try {
                 window.speechSynthesis.cancel();
-            } catch (e) { /* noop */ }
+            } catch (e) {  }
         },
 
-        /**
-         * Collects live micro-grid state from VoltGridApp for context-aware replies.
-         */
         collectCurrentGridState() {
             const app = window.VoltGridApp;
             const preset = (app && app.currentPreset) ? app.currentPreset : {};
@@ -428,9 +391,6 @@
             };
         },
 
-        /**
-         * Posts `{ message, current_grid_state }` to /api/assistant.php with CSRF header.
-         */
         sendMessage(text, isRetry) {
             if (this.isSending && !isRetry) return;
             this.isSending = true;
@@ -508,9 +468,6 @@
             });
         },
 
-        /**
-         * Safely executes structured dashboard action commands returned by PHP.
-         */
         executeAction(action) {
             if (!action || typeof action !== 'object') {
                 return null;
@@ -521,9 +478,6 @@
             return null;
         },
 
-        /**
-         * Appends a sanitized chat message bubble to the assistant console.
-         */
         appendMessage(sender, text, meta) {
             const opts = meta || {};
             const $list = $('#vgAssistantMessages');

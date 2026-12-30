@@ -1,22 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Micro-Grid Load-Shedding Balancer API Endpoint
- * =============================================================================
- * POST /api/balance.php (CSRF-protected)
- *
- * Pipeline:
- *   1. Enforce POST + verify session CSRF token (`X-CSRF-Token` or body).
- *   2. Validate & clamp all incoming simulation parameters from jQuery.
- *   3. Execute compiled C++17 optimizer (`engine/optimizer.exe` on Windows or
- *      `engine/optimizer` on Linux/macOS) safely via `proc_open()` array syntax
- *      with stdin/stdout pipes (NO shell_exec, zero command-injection risk).
- *   4. Automatically fall back to an identical PHP 8 solver (`PHP_FALLBACK`) if
- *      the C++ binary is not yet compiled or fails, so demos never crash.
- *   5. Persist outage or auto-shedding events to `telemetry_logs` with smart
- *      throttling so slider adjustments never spam duplicate database rows.
- * =============================================================================
- */
+// api that runs the power math and saves logs
 
 declare(strict_types=1);
 
@@ -25,12 +8,8 @@ require_once __DIR__ . '/db.php';
 
 require_method('POST');
 
-$payload = read_json_body(131072); // 128 KB cap
+$payload = read_json_body(131072);
 require_csrf_token($payload);
-
-// =============================================================================
-// 1. Validate & Sanitize Incoming Simulation Payload
-// =============================================================================
 
 $presetId        = isset($payload['preset_id']) ? clamp_int($payload['preset_id'], 0, 1000000, 0) : 0;
 $solarCapacityKw = clamp_float($payload['solar_capacity_kw'] ?? 5.0, 0.0, 10000.0, 5.0);
@@ -98,13 +77,6 @@ $optimizerInput = [
     'appliances'        => $cleanAppliances,
 ];
 
-// =============================================================================
-// 2. Secure C++17 Execution Helper via proc_open() (No Shell Interpolation)
-// =============================================================================
-
-/**
- * Resolves the compiled optimizer binary path strictly inside /engine.
- */
 function resolve_optimizer_binary(): ?string
 {
     $engineDir  = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'engine';
@@ -141,15 +113,6 @@ function resolve_optimizer_binary(): ?string
     return $candidate;
 }
 
-/**
- * Runs the native C++17 binary safely via proc_open() with pipes and a timeout.
- * Never uses shell_exec() or concatenates user input into any command string.
- *
- * @param string               $binaryPath    Validated absolute binary path.
- * @param array<string, mixed> $inputPayload  Sanitized optimizer input.
- * @param string|null          $failureReason Diagnostic reason if fallback occurs.
- * @return array<string, mixed>|null
- */
 function run_cpp_optimizer(string $binaryPath, array $inputPayload, ?string &$failureReason = null): ?array
 {
     if (!function_exists('proc_open')) {
@@ -164,16 +127,15 @@ function run_cpp_optimizer(string $binaryPath, array $inputPayload, ?string &$fa
     }
 
     $descriptors = [
-        0 => ['pipe', 'r'], // stdin
-        1 => ['pipe', 'w'], // stdout
-        2 => ['pipe', 'w'], // stderr
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
     ];
 
     $options = [
-        'bypass_shell' => true, // Windows: spawn binary directly without cmd.exe
+        'bypass_shell' => true,
     ];
 
-    // PHP 8 array command bypasses shell entirely -> zero command-injection surface
     $process = @proc_open([$binaryPath], $descriptors, $pipes, dirname($binaryPath), null, $options);
     if (!is_resource($process)) {
         $failureReason = 'Could not launch compiled C++ optimizer process.';
@@ -184,7 +146,7 @@ function run_cpp_optimizer(string $binaryPath, array $inputPayload, ?string &$fa
     $stderr = '';
 
     try {
-        // Feed sanitized JSON to stdin and close it to signal EOF
+
         $written = 0;
         $total   = strlen($jsonInput);
         while ($written < $total) {
@@ -200,15 +162,13 @@ function run_cpp_optimizer(string $binaryPath, array $inputPayload, ?string &$fa
         $timedOut = false;
 
         if (PHP_OS_FAMILY === 'Windows') {
-            // Windows anonymous pipes do not reliably support stream_select();
-            // stdin is already closed (EOF), so reading stdout/stderr directly
-            // is fast (<1 ms) and 100% reliable under XAMPP/WAMP.
+
             $stdout = stream_get_contents($pipes[1]);
             $stderr = stream_get_contents($pipes[2]);
             $stdout = is_string($stdout) ? $stdout : '';
             $stderr = is_string($stderr) ? $stderr : '';
         } else {
-            // POSIX: non-blocking stream_select() with a 3-second deadline
+
             stream_set_blocking($pipes[1], false);
             stream_set_blocking($pipes[2], false);
 
@@ -293,17 +253,6 @@ function run_cpp_optimizer(string $binaryPath, array $inputPayload, ?string &$fa
     }
 }
 
-// =============================================================================
-// 3. Pure PHP 8 Fallback Solver (1-to-1 Mirror of engine/optimizer.cpp)
-// =============================================================================
-
-/**
- * Executes the exact same priority-tier micro-grid dispatch logic in PHP 8
- * when the native C++17 binary has not been compiled yet or fails.
- *
- * @param array<string, mixed> $input
- * @return array<string, mixed>
- */
 function run_php_fallback_optimizer(array $input): array
 {
     $startNs = hrtime(true);
@@ -321,7 +270,6 @@ function run_php_fallback_optimizer(array $input): array
 
     $appliedRatePkr = $isPeakHour ? $peakRatePkr : $offpeakRatePkr;
 
-    // 1. Live Solar PV & Battery usable budget
     $liveSolarWatts = max(0.0, min(
         $solarCapacityKw * 1000.0,
         $solarCapacityKw * 1000.0 * (1.0 - ($cloudCoverPct / 100.0))
@@ -336,7 +284,6 @@ function run_php_fallback_optimizer(array $input): array
         ? $batteryCapacityWh * ((100.0 - $batterySocPct) / 100.0)
         : 0.0;
 
-    // 2. Attach original order & sort by priority_tier ascending (1 -> 2 -> 3)
     $appliances = [];
     foreach ($input['appliances'] as $idx => $item) {
         $appliances[] = [
@@ -363,7 +310,6 @@ function run_php_fallback_optimizer(array $input): array
         return $a['input_order'] <=> $b['input_order'];
     });
 
-    // 3. Greedy Merit-Order Allocation: Solar -> Battery -> Utility Grid
     $remainingSolarW   = $liveSolarWatts;
     $remainingBatteryW = $usableBatteryWh;
     $remainingGridW    = $gridAvailable ? $gridMaxImportW : 0.0;
@@ -463,14 +409,12 @@ function run_php_fallback_optimizer(array $input): array
     }
     unset($app);
 
-    // Strip internal sort helper key
     $outputAppliances = array_map(static function (array $item): array {
         unset($item['input_order']);
         $item['watts'] = round((float) $item['watts'], 2);
         return $item;
     }, $appliances);
 
-    // 4. Excess solar charging, battery net flow, backup runtime, savings
     $solarToBatteryWatts      = min($remainingSolarW, $batteryChargeHeadroomWh);
     $leftoverSolarAfterCharge = max(0.0, $remainingSolarW - $solarToBatteryWatts);
     $gridExportWatts          = $gridAvailable ? $leftoverSolarAfterCharge : 0.0;
@@ -569,10 +513,6 @@ function run_php_fallback_optimizer(array $input): array
     ];
 }
 
-// =============================================================================
-// 4. Run Optimizer (C++17 Native First -> PHP Fallback on Missing/Error)
-// =============================================================================
-
 $fallbackReason = null;
 $binaryPath     = resolve_optimizer_binary();
 $result         = null;
@@ -597,17 +537,6 @@ if ($fallbackReason !== null) {
     $result['fallback_reason'] = $fallbackReason;
 }
 
-// =============================================================================
-// 5. Throttled Telemetry Persistence for Outage / Auto-Shed Events
-// =============================================================================
-
-/**
- * Inserts a telemetry_logs record whenever an outage or auto-shed occurs
- * (or when force_log=true), throttled to avoid DB spam during slider drags.
- *
- * @param array<string, mixed> $result
- * @return array<string, mixed>
- */
 function record_telemetry_if_needed(
     array $result,
     int $presetId,
@@ -630,7 +559,6 @@ function record_telemetry_if_needed(
         ];
     }
 
-    // Collect shed appliance names deterministically
     $shedNames = [];
     foreach (($result['appliances'] ?? []) as $app) {
         if (($app['status'] ?? '') === 'AUTO_SHED') {
@@ -651,8 +579,6 @@ function record_telemetry_if_needed(
     $gridImportW   = max(0, (int) round((float) ($pf['grid_supplied_watts'] ?? 0)));
     $gridExportW   = max(0, (int) round((float) ($pf['grid_export_watts'] ?? 0)));
 
-    // Schema convention: battery_power_w is Positive=Discharging, Negative=Charging
-    // Optimizer convention: battery_net_flow_watts is +Charging / -Discharging
     $batteryPowerW = (int) round(-((float) ($pf['battery_net_flow_watts'] ?? 0)));
 
     $socBefore     = round((float) ($batt['soc_before_pct'] ?? 0), 2);
@@ -660,13 +586,11 @@ function record_telemetry_if_needed(
     $tariffPeriod  = $isPeakHour ? 'peak' : 'off_peak';
     $appliedRate   = round((float) ($metrics['applied_rate_pkr'] ?? 0), 2);
 
-    // Net hourly utility cost (import cost minus net-metering export credit)
     $importCost    = ($gridImportW / 1000.0) * $appliedRate;
     $exportCredit  = ($gridExportW / 1000.0) * $exportRatePkr;
     $hourlyCost    = round($importCost - $exportCredit, 2);
     $hourlySavings = round((float) ($metrics['pkr_saved_per_hour'] ?? 0), 2);
 
-    // Build throttle fingerprint (10-second deduplication window)
     $throttleSeconds = 10;
     $fingerprint = sha1(implode('|', [
         $presetId,
@@ -706,7 +630,7 @@ function record_telemetry_if_needed(
     }
 
     try {
-        // Validate preset_id against site_presets to honor foreign key safely
+
         $validPresetId = null;
         if ($presetId > 0) {
             $checkPreset = $pdo->prepare('SELECT id FROM site_presets WHERE id = :id LIMIT 1');
@@ -716,7 +640,6 @@ function record_telemetry_if_needed(
             }
         }
 
-        // Cross-tab database deduplication check within 10 seconds
         if (!$forceLog) {
             $dupStmt = $pdo->prepare(
                 'SELECT id, shed_appliances_json

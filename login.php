@@ -1,13 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Clean Sign In, Register & 1-Click Demo Access
- * File: /login.php
- * =============================================================================
- * Uses PHP `password_hash()` / `password_verify()`, hardened sessions, CSRF
- * tokens, and a 1-click "Continue as Demo User" button for instant evaluation.
- * =============================================================================
- */
+// login, signup, and google sign in page
 
 declare(strict_types=1);
 
@@ -258,4 +250,3 @@ $googleClientId = trim((string) env('GOOGLE_CLIENT_ID', ''));
 <script src="assets/js/solar_bg.js"></script>
 </body>
 </html>
-

@@ -1,17 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Site Hardware & Tariff Settings API
- * File: /api/settings.php
- * =============================================================================
- * GET  /api/settings.php?preset_id=1
- *      Returns editable Solar Capacity (kW), Battery Capacity (kWh), Reserve
- *      Floor (%), Grid Limit (kW), and local Peak/Off-Peak PKR tariff rates.
- *
- * POST /api/settings.php (CSRF-protected)
- *      Updates `site_presets` and `tariff_rules` atomically in MySQL.
- * =============================================================================
- */
+// api to save solar, battery, and tariff settings
 
 declare(strict_types=1);
 
@@ -100,9 +88,6 @@ if ($method === 'GET') {
     }
 }
 
-// =============================================================================
-// POST — Save Updated Site Hardware & Tariff Settings (CSRF-Protected)
-// =============================================================================
 $payload = read_json_body(32768);
 require_csrf_token($payload);
 
@@ -169,7 +154,6 @@ try {
         ':pid'         => $presetId,
     ]);
 
-    // Also keep any existing battery_reserve automation rule in sync
     try {
         $syncRule = $pdo->prepare(
             "UPDATE automation_rules
@@ -185,7 +169,7 @@ try {
             ':pid'        => $presetId,
         ]);
     } catch (PDOException) {
-        // Optional sync; ignore if automation_rules hasn't been migrated yet
+
     }
 
     $pdo->commit();
@@ -211,4 +195,3 @@ try {
     }
     handle_db_exception($e, 'settings_save');
 }
-

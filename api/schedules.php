@@ -1,16 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Smart Rules & Everyday Automation Schedules API
- * File: /api/schedules.php
- * =============================================================================
- * GET  /api/schedules.php?preset_id=1
- *      Returns all saved automation_rules for the selected site.
- *
- * POST /api/schedules.php (CSRF-protected)
- *      Actions: "create" | "toggle" | "delete"
- * =============================================================================
- */
+// api to save, turn on/off, or delete smart rules
 
 declare(strict_types=1);
 
@@ -33,9 +22,6 @@ if (!$pdo instanceof PDO) {
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
-// =============================================================================
-// GET — List Automation Rules
-// =============================================================================
 if ($method === 'GET') {
     $presetId = clamp_int($_GET['preset_id'] ?? 1, 1, 1000000, 1);
 
@@ -85,9 +71,6 @@ if ($method === 'GET') {
     }
 }
 
-// =============================================================================
-// POST — Create, Toggle, or Delete Smart Rule (CSRF-Protected)
-// =============================================================================
 $payload = read_json_body(32768);
 require_csrf_token($payload);
 
@@ -146,7 +129,6 @@ try {
             ':is_enabled'        => $isEnabled,
         ]);
 
-        // If user created an enabled battery reserve rule, sync reserve floor on site_presets
         if ($ruleType === 'battery_reserve' && $isEnabled === 1 && $threshold !== null) {
             $safeFloor = clamp_int($threshold, 5, 80, 20);
             $sync = $pdo->prepare('UPDATE site_presets SET min_reserve_soc = :floor WHERE id = :pid');
@@ -199,4 +181,3 @@ try {
 } catch (PDOException $e) {
     handle_db_exception($e, 'schedules_' . $action);
 }
-

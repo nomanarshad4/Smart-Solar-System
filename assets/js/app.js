@@ -1,17 +1,4 @@
-/**
- * =============================================================================
- * VoltGrid — Shared Multi-Page App Shell, State Store & Live Balance Engine
- * File: /assets/js/app.js
- * =============================================================================
- * Provides:
- *   - Light/Dark mode switcher synced with localStorage & Canvas re-render
- *   - Mobile sidebar slide-over menu
- *   - Global active site selector persisted across all 6 pages
- *   - Shared CSRF token bootstrap + retry-safe JSON AJAX helpers
- *   - Live simulation controller for Home Overview (index.php) & Simulator (simulator.php)
- * =============================================================================
- */
-
+// main javascript that runs the dashboard and api calls
 (function (window, $) {
     'use strict';
 
@@ -74,7 +61,6 @@
         activeBalanceXhr: null,
         requestSeq: 0,
 
-        // Shared simulator parameters (persisted in sessionStorage so Home & Simulator stay in sync)
         simState: {
             cloud_cover_pct: 15,
             battery_soc_pct: 78,
@@ -126,13 +112,13 @@
                         this.simState = Object.assign(this.simState, parsed);
                     }
                 }
-            } catch (e) { /* noop */ }
+            } catch (e) {  }
         },
 
         saveSimState() {
             try {
                 window.sessionStorage.setItem('voltgrid_sim_state', JSON.stringify(this.simState));
-            } catch (e) { /* noop */ }
+            } catch (e) {  }
         },
 
         getSavedSiteId() {
@@ -146,7 +132,7 @@
         setSavedSiteId(id) {
             try {
                 window.localStorage.setItem('voltgrid_site_id', String(id));
-            } catch (e) { /* noop */ }
+            } catch (e) {  }
         },
 
         initThemeToggle() {
@@ -167,10 +153,9 @@
                 document.documentElement.setAttribute('data-theme', next);
                 try {
                     window.localStorage.setItem('voltgrid_theme', next);
-                } catch (e) { /* noop */ }
+                } catch (e) {  }
                 syncLabel();
 
-                // Re-render any HTML5 Canvas elements immediately in the new palette
                 if (window.VoltGridCanvas && window.VoltGridCanvas.canvas) {
                     window.VoltGridCanvas.render();
                 }
@@ -197,7 +182,6 @@
                 $('#globalNotice').addClass('hidden');
             });
 
-            // Global Site Switcher (in sidebar + synced with Simulator dropdown if present)
             $('#globalSiteSelect').on('change', function () {
                 const id = parseInt($(this).val(), 10);
                 self.selectPreset(id);
@@ -208,14 +192,12 @@
                 self.selectPreset(id);
             });
 
-            // Sidebar Logout
             $('#sidebarLogoutBtn').on('click', () => {
                 this.postJson('api/auth.php', { action: 'logout' }).done(() => {
                     window.location.href = 'login.php';
                 });
             });
 
-            // Simulator Sliders (only present on simulator.php)
             $('#cloudSlider').on('input', function () {
                 self.simState.cloud_cover_pct = Number($(this).val()) || 0;
                 self.saveSimState();
@@ -248,7 +230,6 @@
                 self.applyScenario($(this).data('scenario'));
             });
 
-            // Home & Simulator quick appliance toggles
             $(document).on('change', '.js-live-app-toggle', function () {
                 const id = parseInt($(this).data('id'), 10);
                 const checked = $(this).is(':checked');
@@ -284,9 +265,6 @@
             });
         },
 
-        /**
-         * Shared CSRF-protected POST helper with automatic one-time retry on 403.
-         */
         postJson(url, payload, isRetry) {
             const dfd = $.Deferred();
             $.ajax({
@@ -362,7 +340,6 @@
                 user_enabled: a.user_enabled != null ? !!a.user_enabled : !!a.default_on
             }));
 
-            // Sync Simulator controls if on simulator.php
             if ($('#cloudSlider').length) {
                 $('#cloudSlider').val(this.simState.cloud_cover_pct);
                 $('#socSlider').val(this.simState.battery_soc_pct);
@@ -371,7 +348,6 @@
                 this.updateSimulatorLabels();
             }
 
-            // Immediately keep diagram cloud % & hardware specs in sync with slider before AJAX finishes
             if (window.VoltGridCanvas && window.VoltGridCanvas.canvas) {
                 const pvKw = Number(preset.solar_capacity_kw || ((preset.solar_capacity_w || 5000) / 1000)) || 5.0;
                 const cloud = Number(this.simState.cloud_cover_pct);
@@ -389,10 +365,8 @@
 
             this.renderPageApplianceLists();
 
-            // Run live balance on pages that show live flow/telemetry (and silently for assistant context)
             this.runBalance({ immediate: true });
 
-            // Notify page-specific scripts (appliances.php, schedules.php, analytics.php, settings.php)
             $(document).trigger('voltgrid:presetready', [preset]);
         },
 
@@ -453,7 +427,7 @@
         },
 
         renderPageApplianceLists() {
-            // Home Overview: compact quick-toggle list of top active/important appliances
+
             const $homeList = $('#homeQuickAppliances');
             if ($homeList.length) {
                 $homeList.empty();
@@ -461,7 +435,6 @@
                 subset.forEach((a) => $homeList.append(this.buildApplianceRowHtml(a, false)));
             }
 
-            // Simulator Page: full appliance matrix grouped by friendly tiers
             if ($('#simTier1List').length) {
                 const boxes = {
                     1: $('#simTier1List').empty(),
@@ -681,7 +654,6 @@
             const activeCnt = Number(metrics.active_appliances_count || 0);
             const shedCnt = Number(metrics.shed_appliances_count || 0);
 
-            // 1. Plain-English Status Banner (Home Overview & Simulator)
             const $banner = $('#plainStatusBanner');
             if ($banner.length) {
                 $banner.removeClass('tone-amber tone-blue tone-danger');
@@ -720,7 +692,6 @@
                 $('#plainStatusDetail').text(detail);
             }
 
-            // 2. Simulator C++ Engine Latency Badge
             const $engBadge = $('#simEngineBadge');
             if ($engBadge.length) {
                 const ms = Number(res.execution_time_ms || metrics.execution_time_ms || 0).toFixed(2);
@@ -734,7 +705,6 @@
                     .text(label);
             }
 
-            // 3. Home Overview 4 Uncluttered Summary Cards
             if ($('#homeSolarKw').length) {
                 $('#homeSolarKw').text((liveSolarW / 1000).toFixed(2));
                 $('#homeSolarMeta').text(Math.round(liveSolarW).toLocaleString() + ' W generating now');
@@ -750,13 +720,11 @@
                     (battFlowW > 1 ? 'Charging' : (battFlowW < -1 ? 'Powering home' : 'Ready'))
                 );
 
-                // Estimated Today's Savings (~7 productive solar/peak hours/day scale)
                 const todayEstPkr = Math.max(pkrSavedHr * 6.5, pkrSavedHr);
                 $('#homeTodaySavings').text(Math.round(todayEstPkr).toLocaleString());
                 $('#homeHourlySavings').text(`PKR ${pkrSavedHr.toFixed(0)}/hr saved right now`);
             }
 
-            // 3b. Hero Stage Compact Live Power-Flow Diagram Sync
             if ($('#heroFlowWidget').length) {
                 const fmtW = (w) => w >= 1000 ? (w / 1000).toFixed(2) + ' kW' : Math.round(w) + ' W';
                 const soc = Math.max(0, Math.min(100, Math.round(sent.battery_soc_pct)));
@@ -795,7 +763,6 @@
                     .text(statusText)
                     .toggleClass('is-outage', !sent.grid_available);
 
-                // Animate SVG flow lines cleanly based on live direction
                 $('#heroLineSolar').toggleClass('is-idle', liveSolarW <= 1);
                 $('#heroLineGrid')
                     .removeClass('is-outage is-idle is-reverse')
@@ -807,7 +774,6 @@
                     .removeClass('is-idle is-amber')
                     .addClass(servedW <= 1 ? 'is-idle' : (shedW > 0 ? 'is-amber' : ''));
 
-                // Tier watt rows inside Home mini-node
                 const tSums = { 1: { w: 0, shed: 0 }, 2: { w: 0, shed: 0 }, 3: { w: 0, shed: 0 } };
                 apps.forEach((a) => {
                     const t = [1, 2, 3].includes(Number(a.priority_tier)) ? Number(a.priority_tier) : 3;
@@ -820,7 +786,6 @@
                 });
             }
 
-            // 4. Update Appliance Row Badges & Aggregate Tier Totals
             const tiers = {
                 1: { servedW: 0, reqW: 0, shedCount: 0, activeCount: 0 },
                 2: { servedW: 0, reqW: 0, shedCount: 0, activeCount: 0 },
@@ -859,7 +824,6 @@
                 }
             });
 
-            // 5. Sync Power Flow Canvas
             if (window.VoltGridCanvas && window.VoltGridCanvas.canvas) {
                 window.VoltGridCanvas.updateState({
                     solarCapacityKw: sent.solar_capacity_kw,
@@ -884,9 +848,6 @@
             }
         },
 
-        /**
-         * Allows assistant.js to execute voice/chat actions cleanly on any page.
-         */
         applyAssistantAction(action) {
             if (!action || !action.type) return null;
             const type = String(action.type).toUpperCase();

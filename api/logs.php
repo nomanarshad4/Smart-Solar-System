@@ -1,25 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Telemetry Logs & Aggregate KPIs API Endpoint
- * =============================================================================
- * GET /api/logs.php
- *   Optional query params:
- *     - ?limit=25            Number of recent events to return (1..100, default 25)
- *     - ?preset_id=<int>     Filter events & totals to a specific site preset
- *     - ?include_normal=0|1  0 (default) = outage/shedding events only; 1 = all logs
- *
- *   Returns latest outage/shedding events + aggregate KPIs:
- *     - total_pkr_saved
- *     - outages_survived
- *     - co2_avoided_kg
- *     - total_shed_events, total_outage_events, engine breakdown
- *
- * POST /api/logs.php (CSRF-protected)
- *   Clears telemetry logs for a fresh live demo / viva run.
- *   Optional JSON body: { "action": "clear", "preset_id": 0 }
- * =============================================================================
- */
+// api to get past power logs and savings
 
 declare(strict_types=1);
 
@@ -51,9 +31,6 @@ if (!$pdo instanceof PDO) {
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
-// =============================================================================
-// POST /api/logs.php — Clear Logs for Fresh Demo Run (CSRF-Protected)
-// =============================================================================
 if ($method === 'POST') {
     $payload = read_json_body(16384);
     require_csrf_token($payload);
@@ -72,7 +49,6 @@ if ($method === 'POST') {
 
         $deletedCount = $delStmt->rowCount();
 
-        // Reset session throttle cache so the next demo outage logs immediately
         init_secure_session();
         unset($_SESSION['voltgrid_last_log']);
 
@@ -96,17 +72,13 @@ if ($method === 'POST') {
     }
 }
 
-// =============================================================================
-// GET /api/logs.php — Latest 25 Outage/Shedding Events + Aggregate KPIs
-// =============================================================================
-
 $limit         = clamp_int($_GET['limit'] ?? 25, 1, 100, 25);
 $presetId      = isset($_GET['preset_id']) ? clamp_int($_GET['preset_id'], 0, 1000000, 0) : 0;
 $includeNormal = validate_bool($_GET['include_normal'] ?? false, false);
 $searchQuery   = sanitize_string($_GET['search'] ?? '', 80, '');
 
 try {
-    // 1. Build reusable WHERE clause for preset & optional keyword filter
+
     $presetWhereSql = '';
     $presetParams   = [];
     if ($presetId > 0) {
@@ -123,7 +95,6 @@ try {
         ? '1 = 1'
         : '(t.grid_available = 0 OR t.shed_load_w > 0)';
 
-    // 2. Fetch latest N outage/shedding events joined with site_presets
     $eventsSql = "
         SELECT
             t.id,
@@ -184,7 +155,6 @@ try {
             }
         }
 
-        // Classify event for UI badges and printable audit reports
         if (!$gridAvailable && $shedW > 0) {
             $eventType  = 'GRID_OUTAGE_SHED';
             $eventLabel = 'Grid Outage + Auto-Shed';
@@ -202,7 +172,6 @@ try {
             $eventLabel = 'Solar Optimization Snapshot';
         }
 
-        // Consistent CO2 avoided calculation (0.48 kg CO2/kWh Pakistan grid factor)
         $cleanDisplacedKwh = max(0, ($servedW - $gridImportW) + $gridExportW) / 1000.0;
         $co2AvoidedKg      = round($cleanDisplacedKwh * 0.48, 3);
 
@@ -236,7 +205,6 @@ try {
         ];
     }
 
-    // 3. Compute aggregate KPIs across all recorded telemetry logs (matching optional preset_id)
     $aggWhereSql = $presetId > 0 ? 'WHERE preset_id = :preset_id' : '';
     $aggSql = "
         SELECT

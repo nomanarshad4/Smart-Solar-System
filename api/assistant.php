@@ -1,30 +1,5 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Smart Voice & Chat Energy Advisor API Endpoint
- * File: /api/assistant.php
- * =============================================================================
- * POST /api/assistant.php (CSRF-protected)
- *
- * Expected JSON payload:
- *   {
- *     "message": "Can I turn on the AC right now?",
- *     "current_grid_state": { ...live telemetry snapshot from app.js... }
- *   }
- *   (Also accepts legacy keys `question` / `context` for compatibility.)
- *
- * Dual-Mode Architecture:
- *   1. Offline-First Deterministic Engine (always works, zero cost, <1 ms):
- *      - Parses everyday questions about heavy appliances (AC, geyser, motor,
- *        iron, washing machine, microwave, etc.), battery runtime, why loads
- *        were auto-shed, PKR/CO2 savings, and solar output.
- *      - Emits structured UI `action` commands (TRIGGER_OUTAGE, RESTORE_GRID,
- *        SET_PEAK, SWITCH_PRESET) executed automatically by assistant.js.
- *   2. Optional LLM Enhancement (server-side cURL, zero key exposure to JS):
- *      - Activates only when `LLM_API_KEY` is configured in `.env`.
- *      - Silently falls back to the deterministic engine on timeout/failure.
- * =============================================================================
- */
+// api for the chat and voice helper
 
 declare(strict_types=1);
 
@@ -55,12 +30,6 @@ if (isset($payload['current_grid_state']) && is_array($payload['current_grid_sta
     $gridState = $payload['context'];
 }
 
-/**
- * Normalizes the live micro-grid state received from app.js with safe clamping.
- *
- * @param array<string, mixed> $raw
- * @return array<string, mixed>
- */
 function normalize_grid_state(array $raw): array
 {
     $appliances = [];
@@ -149,14 +118,6 @@ function normalize_grid_state(array $raw): array
     ];
 }
 
-/**
- * Finds the best matching heavy appliance from live state (or returns a
- * realistic Pakistani fallback wattage estimate).
- *
- * @param string               $qLower
- * @param array<string, mixed> $state
- * @return array{name: string, watts: float, priority_tier: int, status: string, user_enabled: bool}|null
- */
 function match_queried_appliance(string $qLower, array $state): ?array
 {
     $keywordMap = [
@@ -175,7 +136,6 @@ function match_queried_appliance(string $qLower, array $state): ?array
             continue;
         }
 
-        // First look for an exact site appliance matching the keyword
         foreach ($state['appliances'] as $app) {
             if (preg_match($entry['regex'], strtolower($app['name']))) {
                 return [
@@ -200,13 +160,6 @@ function match_queried_appliance(string $qLower, array $state): ?array
     return null;
 }
 
-/**
- * Parses UI action commands AND generates a clear, telemetry-accurate answer.
- *
- * @param string               $message
- * @param array<string, mixed> $state
- * @return array{reply: string, tips: array<int, string>, action: array<string, mixed>|null, intent: string}
- */
 function run_deterministic_advisor(string $message, array $state): array
 {
     $qLower = strtolower(trim($message));
@@ -231,11 +184,6 @@ function run_deterministic_advisor(string $message, array $state): array
     $co2Saved    = (float) $state['co2_saved_kg_per_hour'];
     $shedApps    = $state['shed_appliances'];
 
-    // -------------------------------------------------------------------------
-    // A. Direct UI Control Action Intents
-    // -------------------------------------------------------------------------
-
-    // 1. Trigger / Simulate Grid Outage
     if (preg_match('/\b(simulate|trigger|start|cause|test|turn\s*off|cut|drop|kill|disable)\b.*\b(outage|grid|wapda|power|feeder|blackout)\b/', $qLower)
         || preg_match('/\b(grid\s*outage|load\s*shedding\s*mode|go\s*offline|island\s*mode)\b/', $qLower)
     ) {
@@ -267,7 +215,6 @@ function run_deterministic_advisor(string $message, array $state): array
         ];
     }
 
-    // 2. Restore Utility Grid
     if (preg_match('/\b(restore|reconnect|turn\s*on|enable|bring\s*back|resume)\b.*\b(grid|wapda|power|utility|feeder)\b/', $qLower)
         || preg_match('/\b(grid\s*online|grid\s*back|power\s*back)\b/', $qLower)
     ) {
@@ -284,7 +231,6 @@ function run_deterministic_advisor(string $message, array $state): array
         ];
     }
 
-    // 3. Switch Preset Site
     if (preg_match('/\b(switch|change|load|open|select|go\s*to)\b.*\b(clinic|medical|hospital|lab|university|campus|computer|home|house|residential)\b/', $qLower)) {
         $targetSlug  = 'residential-solar-home';
         $targetLabel = 'Residential Solar Home';
@@ -304,7 +250,6 @@ function run_deterministic_advisor(string $message, array $state): array
         ];
     }
 
-    // 4. Toggle Off-Peak / Peak Tariff Mode
     if (preg_match('/\b(off[\s-]?peak|disable\s*peak|exit\s*peak|turn\s*off\s*peak|normal\s*tariff)\b/', $qLower)) {
         return [
             'intent' => 'SET_PEAK',
@@ -331,11 +276,6 @@ function run_deterministic_advisor(string $message, array $state): array
         ];
     }
 
-    // -------------------------------------------------------------------------
-    // B. Everyday Advisory Intents
-    // -------------------------------------------------------------------------
-
-    // 5. "Can I turn on the AC / geyser / motor / iron right now?"
     $isCanRunQuestion = (bool) preg_match('/\b(can\s*i|should\s*i|safe\s*to|enough\s*power|ok\s*to|okay\s*to|possible\s*to|able\s*to)\b/', $qLower);
     $matchedApp       = match_queried_appliance($qLower, $state);
 
@@ -344,14 +284,12 @@ function run_deterministic_advisor(string $message, array $state): array
         $appW    = $matchedApp['watts'];
         $appTier = $matchedApp['priority_tier'];
 
-        // Surplus clean power available beyond currently served load
         $solarSurplusW = max(0.0, $solarW - $servedW);
-        // Available energy budget if adding this appliance directly on clean sources
+
         $cleanMarginW  = max(0.0, ($solarW + $usableWh) - $servedW);
         $gridMarginW   = $gridOnline ? max(0.0, $gridCapW - $gridW) : 0.0;
         $estCostPerHr  = ($appW / 1000.0) * $appliedRate;
 
-        // Already active?
         if ($matchedApp['status'] === 'ACTIVE') {
             $newBackup = ($usableWh > 0.0 && $servedW > 0.0) ? ($usableWh / $servedW) : $backupHours;
             return [
@@ -370,7 +308,6 @@ function run_deterministic_advisor(string $message, array $state): array
             ];
         }
 
-        // Case 1: Fully covered by free Solar surplus right now
         if ($solarSurplusW >= $appW) {
             return [
                 'intent' => 'APPLIANCE_CHECK',
@@ -386,7 +323,6 @@ function run_deterministic_advisor(string $message, array $state): array
             ];
         }
 
-        // Case 2: Grid outage mode — rely strictly on Solar + usable Battery above floor
         if (!$gridOnline) {
             if ($cleanMarginW >= $appW && $socPct > $reservePct) {
                 $estDrain = max(1.0, ($servedW - $solarW) + $appW);
@@ -420,7 +356,6 @@ function run_deterministic_advisor(string $message, array $state): array
             ];
         }
 
-        // Case 3: Grid online during Peak Hours + Tier 3 load (Peak Tariff Protection)
         if ($isPeak && $appTier === 3) {
             if ($cleanMarginW >= $appW) {
                 return [
@@ -453,7 +388,6 @@ function run_deterministic_advisor(string $message, array $state): array
             ];
         }
 
-        // Case 4: Grid online (Off-Peak or Tier 1/2)
         if ($gridMarginW + $cleanMarginW >= $appW) {
             return [
                 'intent' => 'APPLIANCE_CHECK',
@@ -485,7 +419,6 @@ function run_deterministic_advisor(string $message, array $state): array
         ];
     }
 
-    // 6. Battery runtime & reserve floor
     if (preg_match('/\b(battery|backup|last|long|hours|soc|charge|reserve)\b/', $qLower)) {
         $flowDesc = $battFlowW > 1.0
             ? sprintf('charging at +%.0f W from surplus solar', $battFlowW)
@@ -518,7 +451,6 @@ function run_deterministic_advisor(string $message, array $state): array
         ];
     }
 
-    // 7. Why were appliances turned off / auto-shed?
     if (preg_match('/\b(why|shed|turned\s*off|shut\s*off|cut\s*off|stopped|dropped|disabled)\b/', $qLower)) {
         if (empty($shedApps) && $shedW <= 0.0) {
             return [
@@ -574,7 +506,6 @@ function run_deterministic_advisor(string $message, array $state): array
         ];
     }
 
-    // 8. Savings / PKR bill / TOU tariff / CO2
     if (preg_match('/\b(save|saving|savings|pkr|rupee|bill|cost|tariff|rate|co2|carbon|emission)\b/', $qLower)) {
         return [
             'intent' => 'SAVINGS_REPORT',
@@ -591,7 +522,6 @@ function run_deterministic_advisor(string $message, array $state): array
         ];
     }
 
-    // 9. Solar & weather status
     if (preg_match('/\b(solar|pv|sun|cloud|panel|generat)\b/', $qLower)) {
         return [
             'intent' => 'SOLAR_STATUS',
@@ -609,7 +539,6 @@ function run_deterministic_advisor(string $message, array $state): array
         ];
     }
 
-    // 10. General live status summary fallback
     return [
         'intent' => 'STATUS_SUMMARY',
         'action' => null,
@@ -631,15 +560,6 @@ function run_deterministic_advisor(string $message, array $state): array
     ];
 }
 
-/**
- * Optional server-side LLM enrichment using `LLM_API_KEY` from `.env`.
- * API key never leaves the backend; failures silently return null so the
- * deterministic engine keeps working seamlessly.
- *
- * @param string               $message
- * @param array<string, mixed> $state
- * @param string               $deterministicReply
- */
 function try_optional_llm_enrichment(string $message, array $state, string $deterministicReply): ?string
 {
     $apiKey = trim((string) (env('LLM_API_KEY', '') ?? ''));
@@ -727,7 +647,6 @@ $state   = normalize_grid_state($gridState);
 $result  = run_deterministic_advisor($message, $state);
 $llmText = try_optional_llm_enrichment($message, $state, $result['reply']);
 
-// Always preserve deterministic structured action commands even when LLM enriches text
 $actions = $result['action'] !== null ? [$result['action']] : [];
 
 json_response([

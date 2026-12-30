@@ -1,18 +1,4 @@
-/**
- * =============================================================================
- * VoltGrid — SolarSphere Organic Parallax, Scroll Reveals & Glass UI Motion
- * File: /assets/js/motion.js
- * =============================================================================
- * Smooth, architectural, zero-glitch UI motion tailored to the SolarSphere
- * Alpine Eco-Glass theme:
- *   - Mouse-tracked layered parallax on the Hero valley image & SOLAR watermark
- *   - Scroll-elevated floating pill navbar
- *   - Staggered glassmorphic scroll reveal animations
- *   - Accessible slide-over drawer close & Escape handling
- *   - Custom glassmorphic active-site dropdown synced with #globalSiteSelect
- * =============================================================================
- */
-
+// handles dropdowns and smooth animations
 (function (window) {
     'use strict';
 

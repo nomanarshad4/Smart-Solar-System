@@ -1,29 +1,11 @@
 <?php
-/**
- * =============================================================================
- * VoltGrid — Secure MySQL PDO Connection Helper
- * =============================================================================
- * Uses PHP 8 PDO with:
- *   - ERRMODE_EXCEPTION     : predictable exception-based error handling
- *   - EMULATE_PREPARES=false: native database-level prepared statements (anti-SQLi)
- *   - utf8mb4 charset       : full Unicode support
- *
- * Raw SQL/connection errors are logged server-side and NEVER sent to clients.
- * =============================================================================
- */
+// connects php to the mysql database
 
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/config/env.php';
 require_once __DIR__ . '/security.php';
 
-/**
- * Attempts to establish or return the shared PDO instance without terminating
- * the request on failure. Useful for endpoints that provide graceful fallbacks
- * or custom setup hints when MySQL is offline.
- *
- * @param string|null $errorOut Populated with a safe, non-sensitive error code/hint.
- */
 function try_get_db_connection(?string &$errorOut = null): ?PDO
 {
     static $pdo = null;
@@ -54,7 +36,6 @@ function try_get_db_connection(?string &$errorOut = null): ?PDO
         PDO::ATTR_TIMEOUT            => 5,
     ];
 
-    // Enable TLS/SSL for cloud MySQL hosts (e.g. Aiven, TiDB Cloud, Railway)
     if ($dbSsl && defined('PDO::MYSQL_ATTR_SSL_CA')) {
         $caBundle = '/etc/ssl/certs/ca-certificates.crt';
         if (is_file($caBundle)) {
@@ -72,11 +53,6 @@ function try_get_db_connection(?string &$errorOut = null): ?PDO
     }
 }
 
-/**
- * Returns a shared PDO instance for the current HTTP request.
- * On connection failure, logs the real error internally and responds with a
- * clean JSON 500 error so no credentials or SQL details ever leak.
- */
 function get_db_connection(): PDO
 {
     $err = null;
@@ -92,14 +68,9 @@ function get_db_connection(): PDO
         'setup_hint' => 'Start MySQL in XAMPP/WAMP, verify .env credentials, and import sql/schema.sql.',
     ], 503);
 
-    // Unreachable, satisfies static analyzers
     exit;
 }
 
-/**
- * Centralized handler for unexpected PDO query failures in API endpoints.
- * Logs full technical error internally and returns a sanitized JSON message.
- */
 function handle_db_exception(PDOException $e, string $context = 'db_query'): void
 {
     log_internal_error($context, $e);
