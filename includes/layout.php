@@ -88,14 +88,6 @@ function render_page_start(string $pageTitle, string $activeNav, string $pageSub
                                     <stop offset="100%" stop-color="#22C55E" stop-opacity="0.10"/>
                                 </linearGradient>
                             </defs>
-                            <!-- Solar Rays -->
-                            <g stroke="#C4F52C" stroke-width="1.75" stroke-linecap="round">
-                                <line x1="20" y1="5.2" x2="20" y2="8.2"/>
-                                <line x1="11.2" y1="8.8" x2="13.3" y2="10.9"/>
-                                <line x1="28.8" y1="8.8" x2="26.7" y2="10.9"/>
-                                <line x1="7.4" y1="16.4" x2="10.2" y2="16.4"/>
-                                <line x1="29.8" y1="16.4" x2="32.6" y2="16.4"/>
-                            </g>
                             <!-- Rising Sun Hemisphere -->
                             <path d="M13 18.8C13 14.934 16.134 11.8 20 11.8C23.866 11.8 27 14.934 27 18.8" fill="url(#vgSunGrad)" fill-opacity="0.22" stroke="url(#vgSunGrad)" stroke-width="1.75" stroke-linecap="round"/>
                             <!-- Smart Photovoltaic Solar Panel Grid -->

@@ -50,13 +50,6 @@ init_secure_session();
         <div style="display:flex;align-items:center;gap:0.75rem;">
             <span class="vg-solar-logo" aria-hidden="true">
                 <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g stroke="#C4F52C" stroke-width="1.75" stroke-linecap="round">
-                        <line x1="20" y1="5.2" x2="20" y2="8.2"/>
-                        <line x1="11.2" y1="8.8" x2="13.3" y2="10.9"/>
-                        <line x1="28.8" y1="8.8" x2="26.7" y2="10.9"/>
-                        <line x1="7.4" y1="16.4" x2="10.2" y2="16.4"/>
-                        <line x1="29.8" y1="16.4" x2="32.6" y2="16.4"/>
-                    </g>
                     <path d="M13 18.8C13 14.934 16.134 11.8 20 11.8C23.866 11.8 27 14.934 27 18.8" fill="#C4F52C" fill-opacity="0.22" stroke="#C4F52C" stroke-width="1.75" stroke-linecap="round"/>
                     <path d="M10.5 21.5H29.5L32.8 31.2C33.05 31.95 32.49 32.7 31.7 32.7H8.3C7.51 32.7 6.95 31.95 7.2 31.2L10.5 21.5Z" fill="#C4F52C" fill-opacity="0.16" stroke="#C4F52C" stroke-width="1.65" stroke-linejoin="round"/>
                     <line x1="8.9" y1="27.1" x2="31.1" y2="27.1" stroke="#C4F52C" stroke-width="1.25" stroke-opacity="0.85"/>
