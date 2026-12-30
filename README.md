@@ -4,6 +4,10 @@ VoltGrid is a full-stack smart solar micro-grid manager and load-shedding optimi
 
 Live Deployment: https://webtechccp.vercel.app
 
+![VoltGrid Overview Interface](assets/img/screenshots/overview.png)
+
+![VoltGrid Outage & Weather Simulator](assets/img/screenshots/simulator.png)
+
 ## Features
 
 - **Home Overview (`index.php`):** Live energy flow map, plain-English status banner, 4 real-time KPI cards (Solar Generation, Home Usage, Battery Backup Left, Today's Savings), HiDPI HTML5 Canvas schematic, and quick appliance toggles.
