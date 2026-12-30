@@ -63,8 +63,9 @@ if (!defined('VOLTGRID_ENV_LOADED')) {
             'DB_PASS'       => '',
             'DB_SSL'        => 'false',
             'APP_ENV'       => 'development',
-            'OPTIMIZER_BIN' => '',
-            'LLM_API_KEY'   => '',
+            'OPTIMIZER_BIN'    => '',
+            'LLM_API_KEY'      => '',
+            'GOOGLE_CLIENT_ID' => '',
         ];
 
         if (!is_file($envPath) || !is_readable($envPath)) {

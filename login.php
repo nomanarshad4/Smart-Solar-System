@@ -12,11 +12,13 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/api/security.php';
+require_once __DIR__ . '/config/env.php';
 
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 init_secure_session();
+$googleClientId = trim((string) env('GOOGLE_CLIENT_ID', ''));
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -71,13 +73,6 @@ init_secure_session();
             </div>
         </div>
 
-        <!-- 1-Click Instant Demo Access for Teachers & Evaluators -->
-        <button type="button" id="btnDemoUser" class="btn btn-primary" style="width:100%;padding:0.7rem 1rem;">
-            Continue as Demo User (1-Click Instant Access)
-        </button>
-
-        <div class="auth-divider">or sign in with your account</div>
-
         <!-- Sign In / Register Switcher -->
         <div class="auth-tabs" role="tablist">
             <button type="button" id="tabLogin" class="auth-tab active" role="tab" aria-selected="true">Sign In</button>
@@ -92,7 +87,7 @@ init_secure_session();
 
             <div class="form-field">
                 <label for="authEmail">Email Address</label>
-                <input type="email" id="authEmail" class="form-input" required placeholder="demo@voltgrid.pk">
+                <input type="email" id="authEmail" class="form-input" required placeholder="you@example.com">
             </div>
 
             <div class="form-field">
@@ -105,9 +100,20 @@ init_secure_session();
             </button>
         </form>
 
+        <div class="auth-divider">or</div>
+
+        <button type="button" id="btnGoogleSignIn" class="btn btn-soft" style="width:100%;padding:0.65rem 1rem;display:flex;align-items:center;justify-content:center;gap:0.6rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+            <span>Sign in with Google</span>
+        </button>
+
         <div style="text-align:center;font-size:0.8rem;color:var(--text-muted);">
-            Demo credentials: <span class="mono">demo@voltgrid.pk</span> / <span class="mono">demo1234</span><br>
-            <a href="index.php" style="color:var(--grid);text-decoration:none;font-weight:600;display:inline-block;margin-top:0.4rem;">&larr; Return to Home Overview</a>
+            <a href="index.php" style="color:var(--grid);text-decoration:none;font-weight:600;display:inline-block;margin-top:0.2rem;">&larr; Return to Home Overview</a>
         </div>
     </section>
 </main>
@@ -115,10 +121,14 @@ init_secure_session();
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"
         integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
         crossorigin="anonymous"></script>
+<?php if ($googleClientId !== ''): ?>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<?php endif; ?>
 <script>
 (function ($) {
     'use strict';
 
+    const googleClientId = <?php echo json_encode($googleClientId, JSON_UNESCAPED_SLASHES); ?>;
     let mode = 'login';
     let csrfToken = '';
 
@@ -162,14 +172,40 @@ init_secure_session();
             $('#authSubmitBtn').text('Create Account');
         });
 
-        $('#btnDemoUser').on('click', function () {
-            $(this).prop('disabled', true).text('Signing in...');
-            sendAuth({ action: 'demo' })
-                .done(() => { window.location.href = 'index.php'; })
-                .fail(() => {
-                    showAuthAlert('Error', 'Could not start demo session. Ensure PHP is running.', true);
-                    $('#btnDemoUser').prop('disabled', false).text('Continue as Demo User (1-Click Instant Access)');
+        function handleGoogleCredential(response) {
+            if (!response || !response.credential) {
+                showAuthAlert('Google Sign-In Failed', 'No credential received from Google.', true);
+                return;
+            }
+            $('#btnGoogleSignIn').prop('disabled', true);
+            sendAuth({ action: 'google', credential: response.credential })
+                .done((res) => {
+                    showAuthAlert('Success', res.message || 'Signed in with Google!', false);
+                    window.setTimeout(() => { window.location.href = 'index.php'; }, 350);
+                })
+                .fail((xhr) => {
+                    const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Google authentication failed.';
+                    showAuthAlert('Unable to Sign In', msg, true);
+                })
+                .always(() => {
+                    $('#btnGoogleSignIn').prop('disabled', false);
                 });
+        }
+
+        $('#btnGoogleSignIn').on('click', function () {
+            if (!googleClientId) {
+                showAuthAlert('Google Sign-In Not Configured', 'Add GOOGLE_CLIENT_ID to your environment variables to enable Google Sign-In.', true);
+                return;
+            }
+            if (window.google && window.google.accounts && window.google.accounts.id) {
+                window.google.accounts.id.initialize({
+                    client_id: googleClientId,
+                    callback: handleGoogleCredential
+                });
+                window.google.accounts.id.prompt();
+            } else {
+                showAuthAlert('Google Sign-In Loading', 'Google Sign-In script is still loading. Please try again in a moment.', true);
+            }
         });
 
         $('#authForm').on('submit', function (e) {

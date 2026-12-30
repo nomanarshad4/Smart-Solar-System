@@ -40,7 +40,7 @@ require_csrf_token($payload);
 
 $action = validate_enum(
     $payload['action'] ?? 'login',
-    ['login', 'register', 'demo', 'logout'],
+    ['login', 'register', 'demo', 'google', 'logout'],
     'login'
 );
 
@@ -92,6 +92,87 @@ if ($action === 'demo') {
         'ok'      => true,
         'message' => 'Signed in as Demo Homeowner.',
         'user'    => $demoUser,
+    ], 200);
+}
+
+// 2b. Sign in with Google (verifies Google ID token via tokeninfo)
+if ($action === 'google') {
+    $googleClientId = trim((string) env('GOOGLE_CLIENT_ID', ''));
+    if ($googleClientId === '') {
+        json_response([
+            'ok'    => false,
+            'error' => 'Google Sign-In is not configured. Set GOOGLE_CLIENT_ID in your environment variables.',
+        ], 503);
+    }
+
+    $credential = trim((string) ($payload['credential'] ?? ''));
+    if ($credential === '') {
+        json_response(['ok' => false, 'error' => 'Missing Google credential token.'], 400);
+    }
+
+    $verifyUrl = 'https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($credential);
+    $ctx = stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]);
+    $raw = @file_get_contents($verifyUrl, false, $ctx);
+    $info = is_string($raw) ? json_decode($raw, true) : null;
+
+    if (!is_array($info) || ($info['aud'] ?? '') !== $googleClientId || ($info['email_verified'] ?? '') !== 'true') {
+        json_response(['ok' => false, 'error' => 'Could not verify Google account token.'], 401);
+    }
+
+    $gEmail = strtolower(sanitize_string($info['email'] ?? '', 150, ''));
+    $gName  = sanitize_string($info['name'] ?? ($info['given_name'] ?? 'VoltGrid User'), 100, 'VoltGrid User');
+    if (!filter_var($gEmail, FILTER_VALIDATE_EMAIL)) {
+        json_response(['ok' => false, 'error' => 'Google account did not provide a valid email.'], 400);
+    }
+
+    $googleUser = [
+        'id'               => 1,
+        'full_name'        => $gName,
+        'email'            => $gEmail,
+        'role'             => 'owner',
+        'active_preset_id' => 1,
+    ];
+
+    $dbErr = null;
+    $pdo   = try_get_db_connection($dbErr);
+    if ($pdo instanceof PDO) {
+        try {
+            $stmt = $pdo->prepare('SELECT id, full_name, email, role, active_preset_id FROM users WHERE email = :email LIMIT 1');
+            $stmt->execute([':email' => $gEmail]);
+            $row = $stmt->fetch();
+            if ($row) {
+                $googleUser = [
+                    'id'               => (int) $row['id'],
+                    'full_name'        => (string) $row['full_name'],
+                    'email'            => (string) $row['email'],
+                    'role'             => (string) $row['role'],
+                    'active_preset_id' => (int) ($row['active_preset_id'] ?? 1),
+                ];
+            } else {
+                $randomHash = password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT);
+                $ins = $pdo->prepare(
+                    "INSERT INTO users (full_name, email, password_hash, role, active_preset_id)
+                     VALUES (:full_name, :email, :password_hash, 'owner', 1)"
+                );
+                $ins->execute([
+                    ':full_name'     => $gName,
+                    ':email'         => $gEmail,
+                    ':password_hash' => $randomHash,
+                ]);
+                $googleUser['id'] = (int) $pdo->lastInsertId();
+            }
+        } catch (PDOException) {
+            // Fall back cleanly to verified Google session object
+        }
+    }
+
+    session_regenerate_id(true);
+    $_SESSION['voltgrid_user'] = $googleUser;
+
+    json_response([
+        'ok'      => true,
+        'message' => 'Signed in with Google.',
+        'user'    => $googleUser,
     ], 200);
 }
 
