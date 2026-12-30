@@ -13,7 +13,7 @@ $initialPresetId = isset($_GET['preset_id']) ? clamp_int($_GET['preset_id'], 0, 
 $auditDocId      = 'VG-REPORT-' . date('Ymd-His');
 ?>
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
